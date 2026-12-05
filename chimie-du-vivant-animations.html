@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="https://mikhub-dev.github.io/RoutineSite/famzak-verrou.js?v=3" onerror="document.documentElement.hidden=true"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chimie du vivant en animations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: carnet de cours calme, précis, en français.
+   IDEA: un atlas de zooms, du monde visible jusqu'à la molécule, une planche par point du cours.
+   PICTURE: chaque planche SVG animée, pleine largeur, 16:9, sous le texte exact du cours.
+   COLOUR and TYPE: nuit #0e1228 à #1b1e42 (même monde que les planches), or #f2b84b, cyan #5ad1e6 ; Source Serif 4 + Inter.
+   LAYOUT: en-tête, rangée de liens vers les 6 chapitres, puis les planches l'une sous l'autre. */
+:root{color-scheme:dark;--bg:#0e1228;--bg2:#1b1e42;--ink:#e8ecff;--muted:#9aa3c7;--gold:#f2b84b;--cyan:#5ad1e6;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2) 60%,var(--bg));color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:clamp(28px,5vw,64px) max(5vw,16px) 18px;max-width:1240px;margin:0 auto}
+h1{font:600 clamp(32px,5vw,50px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 14px;text-wrap:balance}
+header p{max-width:68ch;color:var(--muted);margin:0}
+nav{position:sticky;top:0;z-index:2;background:rgba(14,18,40,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;display:flex;gap:8px;align-items:center;min-height:44px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:22px;color:var(--ink);text-decoration:none;font-size:14px}
+nav a b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#10142e}
+nav a span{max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav a:hover,nav a:focus-visible{border-color:var(--gold);outline:none}
+main{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 64px}
+h2.chapitre{font:600 clamp(26px,3.4vw,38px)/1.1 "Source Serif 4",Georgia,serif;margin:56px 0 0;padding-top:12px;border-top:2px solid var(--gold);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+h2.chapitre small{font:600 15px Inter,sans-serif;color:var(--muted)}
+.planche{padding:36px 0 30px;border-bottom:1px solid var(--line)}
+.chap{margin:0 0 10px;color:var(--gold);font-weight:700;font-size:15px}
+blockquote{margin:0 0 18px;padding:14px 18px;border-left:4px solid var(--cyan);background:rgba(255,255,255,.04);border-radius:0 12px 12px 0;font-size:17px;max-width:80ch}
+blockquote strong{color:var(--cyan)}
+figure{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0e1228;aspect-ratio:16/9}
+figure img{display:block;width:100%;height:100%}
+.bas{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-top:12px}
+details{flex:1 1 420px;color:var(--muted)}
+summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+details ol{margin:4px 0 0;padding-left:22px}
+.rejouer{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--gold);background:transparent;color:var(--gold);font:600 15px Inter,sans-serif;cursor:pointer}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.vit{display:flex;border:1px solid var(--cyan);border-radius:22px;overflow:hidden}
+.vit button{min-height:44px;min-width:64px;padding:0 14px;border:0;background:transparent;color:var(--cyan);font:600 15px Inter,sans-serif;cursor:pointer}
+.vit button+button{border-left:1px solid var(--cyan)}
+.vit button[aria-pressed=true]{background:var(--cyan);color:#10142e}
+.vit button:focus-visible,.rejouer:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 48px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><h1>Chimie du vivant en animations</h1>
+<p>Chaque point du cours, chapitre par chapitre (avec deux compléments sur l'hémoglobine au chapitre 1), expliqué par une planche animée qui part d'un contexte concret et zoome jusqu'aux molécules. Le texte du cours est cité au-dessus de chaque animation ; sous chacune, choisis la vitesse (x2, normal, ÷2), mets en pause ou rejoue-la ; clique sur la barre de progression pour aller à un moment précis.</p></header>
+<nav aria-label="Chapitres"><div class="scroll"><a href="#chap-1"><b>1</b><span>Classement des atomes pour la chimie du vivant</span></a><a href="#chap-2"><b>2</b><span>Processus de constitution et d&#x27;assemblage, étape 1 : nucléosynthèse</span></a><a href="#chap-3"><b>3</b><span>Auto-assemblage des membranes et catalyse enzymatique</span></a><a href="#chap-4"><b>4</b><span>Énergie d&#x27;activation et cinétique de Michaelis-Menten</span></a><a href="#chap-5"><b>5</b><span>Effet des inhibiteurs et représentation de Lineweaver-Burk</span></a><a href="#chap-6"><b>6</b><span>Rôles des inhibitions dans la chimie du vivant</span></a></div></nav>
+<main>
+<h2 class="chapitre" id="chap-1">Chapitre 1 · Classement des atomes pour la chimie du vivant<small>5 animations</small></h2><section class="planche" id="c1-masse-vs-fonction">
+  <p class="chap">Chapitre 1 · point 1</p>
+  <blockquote><strong>Masse vs. fonction :</strong> L&#x27;oxygène et l&#x27;hydrogène pèsent lourd surtout à cause de l&#x27;eau intracellulaire et extracellulaire. À l&#x27;inverse, un métal de transition comme le fer ou le zinc représente une fraction infime de la masse totale, mais bloque des voies métaboliques entières en cas de carence.</blockquote>
+  <figure><img src="svg-chimie-vivant/c1-masse-vs-fonction.svg" alt="Animation : Masse vs. fonction" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Corps humain et balance : l&#x27;eau (O + H) écrase le fer sur le critère de la masse.</li><li>Zoom dans un vaisseau sanguin : les globules rouges défilent.</li><li>Zoom sur une hémoglobine (HbA) : 4 chaînes de globine, 2 α (141 acides aminés) et 2 β (146), chacune avec son hème.</li><li>La globine est une protéine : des acides aminés reliés par des liaisons peptidiques.</li><li>La chaîne se replie en hélices α (ici une chaîne β : 8 hélices A à H ; la chaîne α n&#x27;en a que 7, sans D) et forme une poche où vient se loger l&#x27;hème.</li><li>Zoom moléculaire sur l&#x27;hème : l&#x27;ion Fe²⁺ fixe puis libère O₂.</li><li>Carence : sans fer, O₂ rebondit, le transport s&#x27;arrête (même logique pour le zinc).</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c1b-helice-poche-heme">
+  <p class="chap">Chapitre 1 · complément au point 1</p>
+  <blockquote><strong>Complément : hélice α et poche de l&#x27;hème :</strong> La chaîne de globine s&#x27;enroule en hélices α ; leur repli crée une poche hydrophobe qui maintient l&#x27;hème en place et protège le Fe²⁺ de l&#x27;oxydation en Fe³⁺. L&#x27;His F8 (proximale) est liée au fer ; l&#x27;His E7 (distale) stabilise O₂ et gêne le CO.</blockquote>
+  <figure><img src="svg-chimie-vivant/c1b-helice-poche-heme.svg" alt="Animation : Complément : hélice α et poche de l&#x27;hème" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une hélice α se construit : ≈ 3,6 acides aminés par tour, liaisons H entre résidus n et n + 4, une face hydrophobe.</li><li>Coupe de la poche : hélices E et F, résidus hydrophobes, eau repoussée, His F8 liée au fer, O₂ stabilisé par His E7.</li><li>Hème libre dans l&#x27;eau : le Fe²⁺ s&#x27;oxyde en Fe³⁺ et ne fixe plus O₂ ; dans la poche, O₂ se fixe et repart.</li><li>O₂ se fixe coudé et s&#x27;accorde avec His E7 ; le CO, qui voudrait se fixer droit, est gêné.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c1c-cooperativite">
+  <p class="chap">Chapitre 1 · complément au point 1</p>
+  <blockquote><strong>Complément : coopérativité de l&#x27;hémoglobine :</strong> Quand O₂ se fixe, le Fe²⁺ rentre dans le plan de l&#x27;hème, tire l&#x27;His F8 et l&#x27;hélice F ; l&#x27;interface α1β2 bascule et l&#x27;hémoglobine passe de l&#x27;état T à l&#x27;état R. L&#x27;affinité des autres sous-unités augmente : la courbe de saturation est sigmoïde, contre une hyperbole pour la myoglobine.</blockquote>
+  <figure><img src="svg-chimie-vivant/c1c-cooperativite.svg" alt="Animation : Complément : coopérativité de l&#x27;hémoglobine" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Tétramère en état T (carrés) : le 1er O₂ se fixe difficilement, puis les 4 sous-unités passent ensemble en R (ronds).</li><li>Zoom sur un hème : l&#x27;hème bombé s&#x27;aplatit, le fer rentre dans le plan et tire His F8 et l&#x27;hélice F.</li><li>L&#x27;interface α1β2 glisse : les autres hèmes deviennent plus affins.</li><li>Courbes de saturation : hyperbole de la myoglobine, sigmoïde de l&#x27;hémoglobine, O₂ livré entre poumons et tissus.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c1-p2-coordination-redox">
+  <p class="chap">Chapitre 1 · point 2 · Points clés à retenir</p>
+  <blockquote><strong>Chimie de coordination et redox :</strong> Les métaux (rang 2 et 3) apportent ce que les non-métaux (C, H, N, O, P, S) font moins bien : états d&#x27;oxydation multiples, géométries de coordination variées et charges ioniques mobiles.</blockquote>
+  <figure><img src="svg-chimie-vivant/c1-p2-coordination-redox.svg" alt="Animation : Chimie de coordination et redox" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une cellule musculaire et ses mitochondries.</li><li>Chaîne de cytochromes : un électron passe, chaque fer devient Fe²⁺ puis redevient Fe³⁺.</li><li>Trois géométries : Zn²⁺ en tétraèdre, Fe²⁺ en octaèdre, Cu²⁺ en plan carré.</li><li>Na⁺, K⁺ et Ca²⁺ traversent la membrane par des canaux ; Mg²⁺ stabilise l&#x27;ATP.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c1-p3-variabilite">
+  <p class="chap">Chapitre 1 · point 3 · Points clés à retenir</p>
+  <blockquote><strong>Variabilité selon le vivant :</strong> Ce classement reflète surtout la biochimie des animaux et des plantes ; certains micro-organismes utilisent des cofacteurs plus variés (par exemple le tungstène ou le nickel dans des métabolismes anaérobies).</blockquote>
+  <figure><img src="svg-chimie-vivant/c1-p3-variabilite.svg" alt="Animation : Variabilité selon le vivant" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Deux mondes : animaux et plantes avec O₂, source hydrothermale sans O₂.</li><li>Zoom sur une archée méthanogène : CO₂ + H₂ → CH₄ grâce à une enzyme au nickel.</li><li>Une archée des sources chaudes et ses enzymes au tungstène ; Ni et W surlignés parmi les métaux de transition.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><h2 class="chapitre" id="chap-2">Chapitre 2 · Processus de constitution et d&#x27;assemblage, étape 1 : nucléosynthèse<small>17 animations</small></h2><section class="planche" id="c2-hydrogene-helium">
+  <p class="chap">Chapitre 2 · point 1 · Étape 1 : nucléosynthèse</p>
+  <blockquote><strong>Hydrogène (H) et hélium :</strong> Formés dès les premières minutes de l&#x27;Univers primordial ; l&#x27;hydrogène deviendra central dans l&#x27;eau et les chaînes organiques.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-hydrogene-helium.svg" alt="Animation : Hydrogène (H) et hélium" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Un verre d&#x27;eau : des milliards de milliards d&#x27;atomes H.</li><li>Zoom sur les molécules H₂O, les atomes H s&#x27;allument.</li><li>Retour à t ≈ 3 min : protons et neutrons fusionnent en deutérium puis en hélium-4 ; les protons seuls restent des noyaux H.</li><li>Bilan ≈ 75 % H / 25 % He, puis atomes neutres, puis eau et chaînes C–H du vivant.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p2-c-o-n-etoiles">
+  <p class="chap">Chapitre 2 · point 2 · Étape 1 : nucléosynthèse</p>
+  <blockquote><strong>Carbone (C), oxygène (O) et azote (N) :</strong> Synthétisés par fusion nucléaire au cœur des étoiles (notamment via le processus triple alpha et le cycle CNO), puis dispersés lors de la fin de vie stellaire.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p2-c-o-n-etoiles.svg" alt="Animation : Carbone (C), oxygène (O) et azote (N)" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une étoile en fin de vie, la loupe vise son cœur.</li><li>Triple alpha : 3 noyaux d&#x27;hélium donnent un carbone, un hélium de plus donne l&#x27;oxygène.</li><li>Cycle CNO : C, N et O servent de relais pour fusionner l&#x27;hydrogène en hélium.</li><li>L&#x27;étoile souffle ses couches : C, N et O partent dans l&#x27;espace.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p3-elements-lourds">
+  <p class="chap">Chapitre 2 · point 3 · Étape 1 : nucléosynthèse</p>
+  <blockquote><strong>Éléments plus lourds (P, S, Na, K, Ca, Mg, Fe, Zn, etc.) :</strong> Produits dans les étoiles massives et lors d&#x27;explosions de supernovae ou de fusions d&#x27;étoiles à neutrons, avant d&#x27;entrer dans la composition des planètes rocheuses.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p3-elements-lourds.svg" alt="Animation : Éléments plus lourds (P, S, Na, K, Ca, Mg, Fe, Zn, etc.)" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Étoile massive en oignon : H, He, C, O, Si, et du fer au centre.</li><li>Supernova qui projette P, S, Na, K, Ca, Mg, Fe, Zn ; deux étoiles à neutrons qui fusionnent.</li><li>Disque de poussières autour d&#x27;une jeune étoile : naissance d&#x27;une planète rocheuse.</li><li>Une météorite (chondrite) : ses grains contiennent ces éléments.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p4-eau-solvant">
+  <p class="chap">Chapitre 2 · point 4 · Étape 2 : chimie prébiotique</p>
+  <blockquote><strong>L&#x27;eau (H₂O) :</strong> Solvant polaire majeur qui favorise l&#x27;effet hydrophobe et permet les réactions biochimiques.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p4-eau-solvant.svg" alt="Animation : L&#x27;eau (H₂O)" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Des gouttes d&#x27;huile se rassemblent dans un verre d&#x27;eau.</li><li>Zoom : la molécule d&#x27;eau polaire (δ−, δ+) et son réseau de liaisons hydrogène.</li><li>Un ion se dissout entouré d&#x27;eau ; les chaînes apolaires sont regroupées (effet hydrophobe).</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p5-petites-briques">
+  <p class="chap">Chapitre 2 · point 5 · Étape 2 : chimie prébiotique</p>
+  <blockquote><strong>Petites briques minérales et organiques simples :</strong> Molécules contenant C, H, O, N, P et S (par exemple CO₂, NH₃, CH₄, phosphates, sulfures, acides carboxyliques simples, acides aminés primitifs, nucléobases et sucres simples).</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p5-petites-briques.svg" alt="Animation : Petites briques minérales et organiques simples" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>La Terre primitive : volcan, éclairs, océan, gaz simples.</li><li>CO₂, NH₃, CH₄, H₂S et phosphate apparaissent ; l&#x27;énergie les recombine.</li><li>Acide carboxylique, acide aminé, nucléobase, sucre et phosphate : les premières briques.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p6-ions-metaux">
+  <p class="chap">Chapitre 2 · point 6 · Étape 2 : chimie prébiotique</p>
+  <blockquote><strong>Ions et métaux en solution :</strong> Na⁺, K⁺, Cl⁻, Ca²⁺, Mg²⁺, Fe²⁺/Fe³⁺, etc., qui régulent les charges, les gradients et les premiers échanges électroniques.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p6-ions-metaux.svg" alt="Animation : Ions et métaux en solution" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une cheminée hydrothermale et des ions qui flottent autour.</li><li>Chaque ion entouré d&#x27;eau : charges et équilibre osmotique.</li><li>Gradient de H⁺ à travers une paroi minérale ; Fe²⁺ cède un électron et devient Fe³⁺.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p7-proteines">
+  <p class="chap">Chapitre 2 · point 7 · Étape 3 : polymérisation</p>
+  <blockquote><strong>Acides aminés → protéines et enzymes :</strong> chaînes pliées en structures tridimensionnelles assurant la catalyse, le transport, le soutien et la régulation.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p7-proteines.svg" alt="Animation : Acides aminés → protéines et enzymes" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une mare qui sèche sur une argile concentre les acides aminés.</li><li>Condensation : liaison peptidique et départ d&#x27;une molécule d&#x27;eau.</li><li>La chaîne se replie en protéine : catalyse, transport, soutien, régulation.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p8-acides-nucleiques">
+  <p class="chap">Chapitre 2 · point 8 · Étape 3 : polymérisation</p>
+  <blockquote><strong>Nucléotides → acides nucléiques (ADN, ARN) :</strong> supports de l&#x27;information génétique et, pour l&#x27;ARN, également acteurs catalytiques et régulateurs.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p8-acides-nucleiques.svg" alt="Animation : Nucléotides → acides nucléiques (ADN, ARN)" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une mare primitive riche en nucléotides.</li><li>Les nucléotides se lient par liaisons phosphodiester.</li><li>ADN en double hélice ; ARN replié qui coupe un autre ARN (ribozyme).</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p9-polysaccharides">
+  <p class="chap">Chapitre 2 · point 9 · Étape 3 : polymérisation</p>
+  <blockquote><strong>Oses (monosaccharides) → polysaccharides :</strong> réserves énergétiques (amidon, glycogène) et structures (cellulose, chitine).</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p9-polysaccharides.svg" alt="Animation : Oses (monosaccharides) → polysaccharides" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Pomme de terre, foie, feuille, carapace d&#x27;insecte.</li><li>Le glucose s&#x27;enchaîne par liaisons glycosidiques.</li><li>Amidon/glycogène ramifiés ; cellulose et chitine en chaînes rigides.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p10-phospholipides">
+  <p class="chap">Chapitre 2 · point 10 · Étape 3 : polymérisation</p>
+  <blockquote><strong>Acides gras, glycérol et groupements phosphate → lipides et phospholipides :</strong> molécules amphiphiles dotées d&#x27;une tête polaire hydrophile et de queues apolaires hydrophobes.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p10-phospholipides.svg" alt="Animation : Acides gras, glycérol et groupements phosphate → lipides et phospholipides" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une goutte d&#x27;huile sur l&#x27;eau.</li><li>Glycérol + 2 acides gras + phosphate = phospholipide.</li><li>À la surface de l&#x27;eau, têtes vers l&#x27;eau, queues vers l&#x27;air.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p11-membranes-fermees">
+  <p class="chap">Chapitre 2 · point 11 · Étape 4 : auto-assemblage et compartimentation</p>
+  <blockquote><strong>Bicouches lipidiques et membranes :</strong> les phospholipides s&#x27;alignent spontanément dans l&#x27;eau pour former des membranes fermées (vésicules/protocellules), séparant un milieu intérieur contrôlé de l&#x27;extérieur.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p11-membranes-fermees.svg" alt="Animation : Bicouches lipidiques et membranes" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Écume et petites bulles dans une mare.</li><li>Les phospholipides s&#x27;alignent en bicouche ; les bords exposés sont instables.</li><li>La bicouche se referme en vésicule : dedans contrôlé, dehors différent.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p12-complexes">
+  <p class="chap">Chapitre 2 · point 12 · Étape 4 : auto-assemblage et compartimentation</p>
+  <blockquote><strong>Complexes ribonucléoprotéiques et multiprotéiques :</strong> assemblage de protéines et d&#x27;acides nucléiques (comme les ribosomes ou les complexes enzymatiques) où chaque sous-unité affine la fonction globale.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p12-complexes.svg" alt="Animation : Complexes ribonucléoprotéiques et multiprotéiques" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une cellule pleine de ribosomes.</li><li>ARN ribosomiques et protéines forment deux sous-unités.</li><li>Le ribosome assemblé traduit l&#x27;ARN messager.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p13-atp-nadh">
+  <p class="chap">Chapitre 2 · point 13 · Étape 5 : couplage énergétique</p>
+  <blockquote><strong>Molécules de transfert énergétique :</strong> l&#x27;ATP (associé au magnésium Mg²⁺) et les cofacteurs redox (comme NADH/NADPH) stockent et transfèrent l&#x27;énergie chimique.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p13-atp-nadh.svg" alt="Animation : Molécules de transfert énergétique" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Un biceps qui soulève une haltère.</li><li>ATP–Mg²⁺ coupé en ADP + Pᵢ : la myosine bascule.</li><li>Le NADH porte des électrons à la mitochondrie ; le NADPH sert aux synthèses.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p14-metabolisme-metaux">
+  <p class="chap">Chapitre 2 · point 14 · Étape 5 : couplage énergétique</p>
+  <blockquote><strong>Métabolisme et catalyse :</strong> les enzymes (souvent associées à des cofacteurs métalliques comme Fe, Cu, Zn, Mn ou Mo) accélèrent des réactions coordonnées qui fabriquent les briques nécessaires à l&#x27;entretien et à la croissance du système.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p14-metabolisme-metaux.svg" alt="Animation : Métabolisme et catalyse" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Le réseau de réactions d&#x27;une cellule du foie.</li><li>Cinq enzymes à cœur de Fe, Cu, Zn, Mn, Mo.</li><li>Les briques produites font grandir la cellule.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p15-gradients">
+  <p class="chap">Chapitre 2 · point 15 · Étape 5 : couplage énergétique</p>
+  <blockquote><strong>Gradients ioniques et électriques :</strong> les pompes et canaux membranaires gèrent Na⁺, K⁺, H⁺ ou Ca²⁺ pour produire de l&#x27;énergie membranaire, transmettre des signaux et maintenir l&#x27;homéostasie.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p15-gradients.svg" alt="Animation : Gradients ioniques et électriques" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Un influx nerveux le long d&#x27;un neurone.</li><li>Pompe Na⁺/K⁺ (3 sortent, 2 entrent) puis canal qui s&#x27;ouvre.</li><li>Gradient de H⁺ et ATP synthase dans la mitochondrie.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p16-copie-information">
+  <p class="chap">Chapitre 2 · point 16 · Étape 6 : réplication, régulation</p>
+  <blockquote><strong>Copie et transmission de l&#x27;information :</strong> la réplication des acides nucléiques et la synthèse protéique permettent de transmettre des instructions d&#x27;une génération à l&#x27;autre.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p16-copie-information.svg" alt="Animation : Copie et transmission de l&#x27;information" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une cellule qui se divise.</li><li>Réplication : chaque brin guide un brin neuf.</li><li>Transcription puis traduction.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c2-p17-regulation-specialisation">
+  <p class="chap">Chapitre 2 · point 17 · Étape 6 : réplication, régulation</p>
+  <blockquote><strong>Régulation et spécialisation :</strong> des boucles de rétroaction contrôlent l&#x27;expression des gènes et l&#x27;activité enzymatique ; chez les organismes pluricellulaires, ces assemblages se différencient en tissus et organes spécialisés.</blockquote>
+  <figure><img src="svg-chimie-vivant/c2-p17-regulation-specialisation.svg" alt="Animation : Régulation et spécialisation" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Le produit éteint le gène de son enzyme.</li><li>Une cellule souche donne neurone, muscle, globule rouge, foie.</li><li>Cellules → tissu → cœur.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><h2 class="chapitre" id="chap-3">Chapitre 3 · Auto-assemblage des membranes et catalyse enzymatique<small>9 animations</small></h2><section class="planche" id="c3-micelle-bicouche">
+  <p class="chap">Chapitre 3 · point 1 · 3.1 Auto-assemblage des membranes</p>
+  <blockquote><strong>Géométrie moléculaire :</strong> Une molécule à une seule chaîne large tend plutôt vers une micelle sphérique ; un phospholipide à deux chaînes cylindriques forme préférentiellement une bicouche plane où les têtes font face au milieu aqueux et les queues s&#x27;affrontent au cœur hydrophobe.</blockquote>
+  <figure><img src="svg-chimie-vivant/c3-micelle-bicouche.svg" alt="Animation : Géométrie moléculaire" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une cellule dans l&#x27;eau, la loupe vise sa membrane.</li><li>Zoom : la bicouche en coupe, têtes vers l&#x27;eau, queues au cœur.</li><li>Les lipides dispersés s&#x27;assemblent : les « cônes » en micelle, les « cylindres » en bicouche.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c3-p2-fermeture">
+  <p class="chap">Chapitre 3 · point 2 · 3.1 Auto-assemblage des membranes</p>
+  <blockquote><strong>Fermeture spontanée :</strong> une bicouche plane exposerait ses bords hydrophobes à l&#x27;eau. En se refermant sur elle-même, elle forme une vésicule (ou liposome) qui délimite un compartiment interne distinct du milieu extérieur.</blockquote>
+  <figure><img src="svg-chimie-vivant/c3-p2-fermeture.svg" alt="Animation : Fermeture spontanée" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Un flacon de médicament en liposomes.</li><li>Bicouche plane : bords exposés à l&#x27;eau, énergie élevée.</li><li>Fermeture en vésicule qui enferme le médicament.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c3-p3-fluidite-selectivite">
+  <p class="chap">Chapitre 3 · point 3 · 3.1 Auto-assemblage des membranes</p>
+  <blockquote><strong>Fluidité et sélectivité :</strong> les lipides diffusent latéralement et effectuent de rares bascules transversales (flip-flop), conférant à la membrane une fluidité modulée par la longueur des chaînes, leur degré d&#x27;insaturation (doubles liaisons cis créant des coudes) et la présence de stérols. Le cœur apolaire bloque le passage libre des ions et des molécules polaires, rendant l&#x27;intervention de protéines transmembranaires (canaux, pompes, transporteurs) indispensable pour réguler les échanges et maintenir des gradients électrochimiques.</blockquote>
+  <figure><img src="svg-chimie-vivant/c3-p3-fluidite-selectivite.svg" alt="Animation : Fluidité et sélectivité" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Un globule rouge qui se déforme dans un capillaire.</li><li>Diffusion latérale et flip-flop rare.</li><li>Chaînes saturées, coudes cis, cholestérol.</li><li>Ions bloqués, O₂ qui passe, canal à K⁺.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c3-p4-site-actif">
+  <p class="chap">Chapitre 3 · point 4 · 3.2 Catalyse enzymatique</p>
+  <blockquote><strong>Site actif et ajustement induit (induced fit) :</strong> poche tridimensionnelle formée par des résidus d&#x27;acides aminés (et parfois un cofacteur organique ou un ion métallique comme Mg²⁺, Zn²⁺, Fe²⁺/Fe³⁺ ou Cu²⁺). Plutôt qu&#x27;une « clé dans une serrure » rigide, l&#x27;enzyme et le substrat s&#x27;adaptent mutuellement lors de la liaison, stabilisant davantage l&#x27;état de transition que le substrat initial.</blockquote>
+  <figure><img src="svg-chimie-vivant/c3-p4-site-actif.svg" alt="Animation : Site actif et ajustement induit (induced fit)" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Le glucose entre dans une cellule musculaire.</li><li>Les deux lobes de l&#x27;hexokinase se referment sur le glucose.</li><li>Diagramme d&#x27;énergie : l&#x27;état de transition stabilisé.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c3-p5-proximite-orientation">
+  <p class="chap">Chapitre 3 · point 5 · 3.2 Catalyse enzymatique</p>
+  <blockquote><strong>Proximité et orientation :</strong> concentration des réactifs et alignement selon la géométrie favorable à l&#x27;attaque chimique, réduisant la perte d&#x27;entropie.</blockquote>
+  <figure><img src="svg-chimie-vivant/c3-p5-proximite-orientation.svg" alt="Animation : Proximité et orientation" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Réactifs au hasard dans l&#x27;eau : chocs inefficaces.</li><li>L&#x27;enzyme rapproche et aligne A et B.</li><li>Bilan : proximité et orientation.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c3-p6-acido-basique">
+  <p class="chap">Chapitre 3 · point 6 · 3.2 Catalyse enzymatique</p>
+  <blockquote><strong>Catalyse acido-basique générale :</strong> don ou acceptation de protons par des chaînes latérales (histidine, glutamate, aspartate, lysine, cystéine) pour faciliter la rupture ou la formation de liaisons covalentes.</blockquote>
+  <figure><img src="svg-chimie-vivant/c3-p6-acido-basique.svg" alt="Animation : Catalyse acido-basique générale" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Le pancréas et ses enzymes digestives.</li><li>Ribonucléase : une His prend un H⁺, l&#x27;autre en donne un.</li><li>His, Glu, Asp, Lys, Cys.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c3-p7-covalente">
+  <p class="chap">Chapitre 3 · point 7 · 3.2 Catalyse enzymatique</p>
+  <blockquote><strong>Catalyse covalente :</strong> formation temporaire d&#x27;une liaison covalente entre un groupement nucléophile de l&#x27;enzyme (hydroxyle de sérine, thiol de cystéine, amine) et le substrat, ouvrant un chemin réactionnel à moindre barrière énergétique.</blockquote>
+  <figure><img src="svg-chimie-vivant/c3-p7-covalente.svg" alt="Animation : Catalyse covalente" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>La digestion d&#x27;un steak.</li><li>La sérine de la chymotrypsine se lie au peptide, l&#x27;eau la libère.</li><li>Deux petites barrières au lieu d&#x27;une grande.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c3-p8-ions-metalliques">
+  <p class="chap">Chapitre 3 · point 8 · 3.2 Catalyse enzymatique</p>
+  <blockquote><strong>Catalyse par ions métalliques :</strong> polarisation de liaisons (groupement phosphoryle ou carbonyle), stabilisation de charges négatives ou transferts d&#x27;électrons (réactions redox).</blockquote>
+  <figure><img src="svg-chimie-vivant/c3-p8-ions-metalliques.svg" alt="Animation : Catalyse par ions métalliques" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Mg²⁺ polarise le phosphate de l&#x27;ATP.</li><li>Zn²⁺ tient un OH⁻ qui attaque le CO₂.</li><li>Fe et Cu passent les électrons jusqu&#x27;à l&#x27;O₂.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c3-p9-regulation">
+  <p class="chap">Chapitre 3 · point 9 · 3.2 Catalyse enzymatique</p>
+  <blockquote><strong>Régulation et intégration cellulaire :</strong> contrôle continu par disponibilité des substrats/cofacteurs, pH, phosphorylation, allostérie (fixation d&#x27;un effecteur sur un site distinct modifiant la conformation) ou ancrage membranaire.</blockquote>
+  <figure><img src="svg-chimie-vivant/c3-p9-regulation.svg" alt="Animation : Régulation et intégration cellulaire" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une cellule du foie et ses enzymes.</li><li>Cinq leviers et une jauge d&#x27;activité.</li><li>Une régulation continue.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><h2 class="chapitre" id="chap-4">Chapitre 4 · Énergie d&#x27;activation et cinétique de Michaelis-Menten<small>4 animations</small></h2><section class="planche" id="c4-energie-activation-h2o2">
+  <p class="chap">Chapitre 4 · point 1 · Énergie d&#x27;activation</p>
+  <blockquote><strong>Exemple : décomposition du peroxyde d&#x27;hydrogène (2 H₂O₂ → 2 H₂O + O₂) :</strong> Sans catalyseur, ΔG‡ ≈ 75 kJ/mol ; avec un catalyseur minéral (Fe²⁺), ΔG‡ ≈ 54 kJ/mol ; avec l&#x27;enzyme catalase, ΔG‡ ≈ 23 kJ/mol (des millions de molécules transformées par seconde).</blockquote>
+  <figure><img src="svg-chimie-vivant/c4-energie-activation-h2o2.svg" alt="Animation : Exemple : décomposition du peroxyde d&#x27;hydrogène (2 H₂O₂ → 2 H₂O + O₂)" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Eau oxygénée sur une plaie : la mousse, c&#x27;est l&#x27;O₂ libéré.</li><li>Zoom : la catalase avale H₂O₂ et rejette H₂O et O₂ en continu.</li><li>Diagramme d&#x27;énergie : trois barrières (75, 54, 23 kJ/mol), des billes qui passent de plus en plus souvent, ΔG° inchangé.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c4-p2-km">
+  <p class="chap">Chapitre 4 · point 2 · 4.1 Modèle de Michaelis-Menten</p>
+  <blockquote><strong>Km (en mol/L) :</strong> concentration de substrat pour laquelle v0 = Vmax / 2. Un Km faible traduit généralement une forte affinité ; un Km élevé indique une affinité plus faible.</blockquote>
+  <figure><img src="svg-chimie-vivant/c4-p2-km.svg" alt="Animation : Km (en mol/L)" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Le glucose du sang vers le cerveau et le foie.</li><li>La courbe v₀ = f([S]), Vmax, Vmax/2 et Km.</li><li>Hexokinase (Km ≈ 0,1 mM) contre glucokinase (Km ≈ 8–10 mM).</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c4-p3-regimes">
+  <p class="chap">Chapitre 4 · point 3 · 4.1 Modèle de Michaelis-Menten</p>
+  <blockquote><strong>Régimes cinétiques :</strong> à faible concentration ([S] ≪ Km), v0 ≈ (Vmax / Km)·[S] (ordre 1) ; à forte concentration ([S] ≫ Km), v0 ≈ Vmax (saturation, ordre 0).</blockquote>
+  <figure><img src="svg-chimie-vivant/c4-p3-regimes.svg" alt="Animation : Régimes cinétiques" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Faible [S] : enzymes libres, la vitesse suit [S].</li><li>Forte [S] : toutes les enzymes occupées, file d&#x27;attente.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c4-p4-kcat-km">
+  <p class="chap">Chapitre 4 · point 4 · 4.1 Modèle de Michaelis-Menten</p>
+  <blockquote><strong>Efficacité catalytique (kcat / Km) :</strong> mesure la performance globale lorsque le substrat est rare (limite de diffusion dans l&#x27;eau ≈ 10⁸ à 10⁹ M⁻¹·s⁻¹).</blockquote>
+  <figure><img src="svg-chimie-vivant/c4-p4-kcat-km.svg" alt="Animation : Efficacité catalytique (kcat / Km)" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Un capillaire pulmonaire et le CO₂.</li><li>L&#x27;anhydrase carbonique : kcat ≈ 10⁶ s⁻¹, Km ≈ 12 mM.</li><li>Échelle logarithmique de kcat/Km.</li><li>La limite de diffusion.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><h2 class="chapitre" id="chap-5">Chapitre 5 · Effet des inhibiteurs et représentation de Lineweaver-Burk<small>2 animations</small></h2><section class="planche" id="c5-statines-lithium-mixte">
+  <p class="chap">Chapitre 5 · point 1 · Exemples et nuances</p>
+  <blockquote><strong>Exemples et nuances :</strong> Les statines sont des inhibiteurs compétitifs de l&#x27;HMG-CoA réductase (synthèse du cholestérol). L&#x27;ion lithium (Li⁺) est un inhibiteur incompétitif de l&#x27;inositol monophosphatase (IMPase). Si un inhibiteur hors site actif présente des affinités différentes pour E et ES (Ki ≠ Ki′), on parle d&#x27;inhibition mixte.</blockquote>
+  <figure><img src="svg-chimie-vivant/c5-statines-lithium-mixte.svg" alt="Animation : Exemples et nuances" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une statine avalée rejoint le foie.</li><li>Compétitif : la statine prend le site actif, HMG-CoA est refoulé ; droites croisées sur l&#x27;axe 1/v₀.</li><li>Incompétitif : Li⁺ ignore l&#x27;enzyme libre et ne se fixe que sur ES ; droites parallèles.</li><li>Mixte : le même inhibiteur se fixe sur E et sur ES avec des affinités différentes ; croisement à gauche de l&#x27;axe.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c5-p2-limite-lb">
+  <p class="chap">Chapitre 5 · point 2 · Limite de Lineweaver-Burk</p>
+  <blockquote><strong>Limite de Lineweaver-Burk :</strong> Les petites erreurs expérimentales sur v0 aux faibles concentrations [S] (grandes valeurs de 1/[S]) sont amplifiées lors de l&#x27;inversion, d&#x27;où l&#x27;usage de régressions non linéaires directes pour le calcul précis des paramètres.</blockquote>
+  <figure><img src="svg-chimie-vivant/c5-p2-limite-lb.svg" alt="Animation : Limite de Lineweaver-Burk" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Un spectrophotomètre mesure v₀.</li><li>Mêmes erreurs, puis inversion : les points à faible [S] explosent.</li><li>Ajustement direct de l&#x27;hyperbole.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><h2 class="chapitre" id="chap-6">Chapitre 6 · Rôles des inhibitions dans la chimie du vivant<small>5 animations</small></h2><section class="planche" id="c6-retro-inhibition">
+  <p class="chap">Chapitre 6 · point 1</p>
+  <blockquote><strong>Réguler les voies métaboliques et économiser l&#x27;énergie :</strong> Par rétro-inhibition (feedback inhibition), le produit final d&#x27;une voie inhibe une enzyme située en amont lorsque sa concentration suffit ; la régulation réciproque de voies antagonistes évite par ailleurs les cycles futiles consommateurs d&#x27;ATP.</blockquote>
+  <figure><img src="svg-chimie-vivant/c6-retro-inhibition.svg" alt="Animation : Réguler les voies métaboliques et économiser l&#x27;énergie" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une bactérie E. coli qui fabrique son isoleucine.</li><li>Voie thréonine → isoleucine : le stock monte, l&#x27;isoleucine revient bloquer E1, puis la libère quand elle est consommée.</li><li>PFK-1 et FBPase-1 : les deux actives = cycle futile qui brûle de l&#x27;ATP ; régulation réciproque = une seule active.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c6-p2-embranchements">
+  <p class="chap">Chapitre 6 · point 2</p>
+  <blockquote><strong>Canaliser le flux vers des embranchements métaboliques :</strong> aux carrefours biochimiques, l&#x27;inhibition agit comme un aiguillage moléculaire qui redirige les intermédiaires vers le stockage ou d&#x27;autres synthèses utiles.</blockquote>
+  <figure><img src="svg-chimie-vivant/c6-p2-embranchements.svg" alt="Animation : Canaliser le flux vers des embranchements métaboliques" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Le foie après un repas.</li><li>Le carrefour du glucose-6-phosphate ; l&#x27;ATP inhibe la glycolyse et le flux part vers le glycogène.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c6-p3-homeostasie">
+  <p class="chap">Chapitre 6 · point 3</p>
+  <blockquote><strong>Maintenir l&#x27;homéostasie et prévenir l&#x27;accumulation de composés toxiques :</strong> modulation de l&#x27;activité selon le pH, l&#x27;état redox ou les concentrations ioniques (Ca²⁺, H⁺, composés phosphorylés).</blockquote>
+  <figure><img src="svg-chimie-vivant/c6-p3-homeostasie.svg" alt="Animation : Maintenir l&#x27;homéostasie et prévenir l&#x27;accumulation de composés toxiques" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Un sprint de 400 m.</li><li>L&#x27;acidité freine la PFK.</li><li>pH, redox, Ca²⁺ et composés phosphorylés comme capteurs.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c6-p4-signalisation">
+  <p class="chap">Chapitre 6 · point 4</p>
+  <blockquote><strong>Assurer la signalisation, la différenciation et les transitions physiologiques :</strong> extinction des cascades de signalisation (phosphatases, protéines inhibitrices), verrouillage programmé des points de contrôle du cycle cellulaire et de l&#x27;apoptose, et défense chimique (inhibiteurs de protéases chez les plantes, métabolites secondaires).</blockquote>
+  <figure><img src="svg-chimie-vivant/c6-p4-signalisation.svg" alt="Animation : Assurer la signalisation, la différenciation et les transitions physiologiques" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Cascade de kinases éteinte par une phosphatase.</li><li>Un inhibiteur verrouille le cycle cellulaire.</li><li>Une plante bloque la trypsine d&#x27;une chenille.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section><section class="planche" id="c6-p5-pharmacologie">
+  <p class="chap">Chapitre 6 · point 5</p>
+  <blockquote><strong>Servir de levier en pharmacologie et en thérapeutique :</strong> ralentissement d&#x27;une voie humaine hyperactive ou blocage sélectif d&#x27;une enzyme propre à un agent pathogène (bactérie, virus, parasite).</blockquote>
+  <figure><img src="svg-chimie-vivant/c6-p5-pharmacologie.svg" alt="Animation : Servir de levier en pharmacologie et en thérapeutique" loading="lazy" width="1280" height="720"></figure>
+  <div class="bas"><details><summary>Dans l'animation</summary><ol><li>Une crise de goutte.</li><li>L&#x27;allopurinol freine la xanthine oxydase.</li><li>La pénicilline bloque la paroi bactérienne.</li><li>Antiviraux et antiparasitaires.</li></ol></details>
+  <div class="ctl"><div class="vit" role="group" aria-label="Vitesse de l'animation">
+    <button type="button" data-r="1" aria-pressed="false">x2</button><button type="button" data-r="0.5" aria-pressed="true">normal</button><button type="button" data-r="0.25" aria-pressed="false" aria-label="divisé par 2">÷2</button><button type="button" data-r="0" aria-pressed="false">pause</button>
+  </div><button type="button" class="rejouer">Rejouer</button></div></div>
+</section>
+</main>
+<footer>Ordres de grandeur ajoutés pour le contexte (masse de fer du corps, nombre d'hémoglobines, molécules dans un verre d'eau, températures) : valeurs usuelles arrondies. Le chemin de fusion du chapitre 2 est simplifié. Les compléments du chapitre 1 vont au-delà du texte du cours ; les courbes de saturation sont tracées avec des valeurs usuelles (P50 ≈ 26 mmHg et coefficient de Hill ≈ 2,8 pour l'hémoglobine, P50 ≈ 2,8 mmHg pour la myoglobine).</footer>
+<script>{
+/* Chaque planche est chargée en ligne (version d'origine, « x2 ») et son horloge SMIL
+   est pilotée image par image : t avance de dt × vitesse. Changer de vitesse ou mettre
+   en pause garde donc la position exacte de l'animation. */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const players = [];
+for (const sec of document.querySelectorAll('.planche')) {
+  const p = {sec, svg: null, t: 0, rate: reduce ? 0 : 0.5, visible: false};
+  players.push(p);
+  const setRate = r => {
+    p.rate = r;
+    for (const o of sec.querySelectorAll('.vit button')) o.setAttribute('aria-pressed', String(Number(o.dataset.r) === r));
+  };
+  setRate(p.rate);
+  for (const b of sec.querySelectorAll('.vit button')) b.addEventListener('click', () => setRate(Number(b.dataset.r)));
+  sec.querySelector('.rejouer').addEventListener('click', () => {
+    p.t = 0;
+    if (p.svg) p.svg.setCurrentTime(0);
+    if (p.rate === 0) setRate(0.5);
+  });
+  p.load = () => fetch('svg-chimie-vivant/x2/' + sec.id + '.svg').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(txt => {
+    const pre = sec.id + '-';
+    txt = txt.replace(/id="([^"]+)"/g, (m, a) => 'id="' + pre + a + '"').replace(/url\(#([^)]+)\)/g, (m, a) => 'url(#' + pre + a + ')');
+    const box = document.createElement('div');
+    box.innerHTML = txt;
+    const svg = box.querySelector('svg');
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', '100%');
+    const fig = sec.querySelector('figure');
+    fig.replaceChildren(svg);
+    svg.pauseAnimations();
+    svg.setCurrentTime(p.t);
+    p.svg = svg;
+    // Barre de progression cliquable (et glissable) : on se place au point visé,
+    // la vitesse en cours (ou la pause) est conservée.
+    const bar = svg.querySelector('#' + pre + 'prog animate');
+    const hit = svg.querySelector('#' + pre + 'prog-hit');
+    if (bar && hit) {
+      const D = parseFloat(bar.getAttribute('dur'));
+      let drag = false;
+      const seek = ev => {
+        const pt = svg.createSVGPoint();
+        pt.x = ev.clientX; pt.y = ev.clientY;
+        const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+        const f = Math.min(0.999, Math.max(0, (q.x - 36) / 1208));
+        p.t = f * D;
+        svg.setCurrentTime(p.t);
+      };
+      hit.addEventListener('pointerdown', ev => { drag = true; hit.setPointerCapture(ev.pointerId); seek(ev); });
+      hit.addEventListener('pointermove', ev => { if (drag) seek(ev); });
+      hit.addEventListener('pointerup', () => { drag = false; });
+      hit.addEventListener('pointercancel', () => { drag = false; });
+    }
+  }).catch(() => { /* l'image animée de secours reste affichée, sans contrôle */ });
+}
+const io = new IntersectionObserver(es => {
+  for (const e of es) {
+    const p = players.find(q => q.sec === e.target);
+    if (!p) continue;
+    p.visible = e.isIntersecting;
+    if (p.visible && p.load) { const f = p.load; p.load = null; f(); }
+  }
+}, {rootMargin: '600px'});
+for (const p of players) io.observe(p.sec);
+let last = performance.now();
+const tick = now => {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  for (const p of players) {
+    if (!p.svg || !p.visible || p.rate === 0) continue;
+    p.t += dt * p.rate;
+    p.svg.setCurrentTime(p.t);
+  }
+};
+setInterval(() => tick(performance.now()), 33);
+}</script>
+</body></html>

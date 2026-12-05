@@ -1,0 +1,333 @@
+/* Version : 2.10 */
+/* ===== QuantumSite — feuille de style commune ===== */
+
+:root {
+  --nuit:        #050d22;   /* fond profond, repris du haut de l'image */
+  --nuit-voile:  rgba(5, 13, 34, 0.72);
+  --texte:       #e6eefc;
+  --texte-doux:  #9fb3d6;
+  --cyan:        #5fd4ff;   /* lueur du panneau « mathématiques » */
+  --rouge:       #ff5a6e;   /* lueur du panneau « géométrie » */
+  --hauteur-entete: 64px;
+  --largeur-lateral: 11rem;  /* menu vertical, à l'extrême gauche */
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; }
+
+body {
+  font-family: "Jost", "Segoe UI", system-ui, sans-serif;
+  color: var(--texte);
+  background: var(--nuit);
+}
+
+/* ---------- En-tête ---------- */
+
+.entete {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  height: var(--hauteur-entete);
+  --menu-taille: 1.3rem;    /* taille du menu = 90 % de celle du logo */
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  padding: 0 1.75rem;
+  background: var(--nuit-voile);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(95, 212, 255, 0.18);
+}
+
+.nom-site {
+  flex-shrink: 0;
+  font-size: calc(var(--menu-taille) / 0.9);   /* le menu fait 90 % de cette taille */
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--texte);
+  text-decoration: none;
+}
+
+/* Le menu s'étale du nom du site jusqu'à la barre de recherche.
+   Entre « QuantumSite » et « Accueil » : l'équivalent de 15 caractères du menu
+   (7,5em, soit 15 fois la largeur moyenne d'une lettre du menu).
+   La taille du menu est réglée par --menu-taille. */
+.menu {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--menu-taille);
+  margin-left: calc(7.5em - 3rem);   /* 3rem = écart déjà donné par .entete */
+}
+
+.menu ul {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.1em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu a {
+  position: relative;
+  display: block;
+  padding: 0.4rem 0;
+  font-size: 1em;
+  font-weight: 400;
+  color: var(--texte-doux);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.menu a::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s;
+}
+
+.menu a:hover { color: var(--texte); }
+.menu a:hover::after { transform: scaleX(1); opacity: 0.5; }
+
+.menu a[aria-current="page"] {
+  color: var(--texte);
+  font-weight: 500;
+}
+.menu a[aria-current="page"]::after { transform: scaleX(1); opacity: 1; }
+
+.nom-site:focus-visible,
+.menu a:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* ---------- Menu vertical (extrême gauche, présent sur toutes les pages) ---------- */
+
+/* Il reste fixe sous l'en-tête, comme le menu horizontal, quelle que soit la page.
+   Le contenu de chaque page est décalé d'autant vers la droite. */
+body { padding-left: var(--largeur-lateral); }
+
+.menu-lateral {
+  position: fixed;
+  top: var(--hauteur-entete);
+  bottom: 0;
+  left: 0;
+  z-index: 9;
+  width: var(--largeur-lateral);
+  padding: 1.25rem 0;
+  overflow-y: auto;
+  background: var(--nuit-voile);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-right: 1px solid rgba(95, 212, 255, 0.18);
+}
+
+.menu-lateral ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-lateral a {
+  display: block;
+  padding: 0.6rem 1rem 0.6rem 1.1rem;
+  font-size: 0.86rem;      /* assez petit pour que chaque entrée tienne sur une seule ligne */
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--texte-doux);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.menu-lateral a:hover {
+  color: var(--texte);
+  background: rgba(95, 212, 255, 0.08);
+}
+
+.menu-lateral a[aria-current="page"] {
+  color: var(--texte);
+  font-weight: 500;
+  background: rgba(95, 212, 255, 0.12);
+  border-left-color: var(--cyan);
+}
+
+.menu-lateral a:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -2px;
+}
+
+/* ---------- Page d'accueil : illustration SVG (version 1.1) ---------- */
+
+/* Le fond (dégradé, lueurs, vagues de particules) couvre tout l'écran, d'un bord à l'autre ;
+   le premier plan (bandeau + trois motifs + légendes) tient entier dans l'espace restant :
+   jamais d'ascenseur. */
+.scene {
+  position: relative;
+  height: 100%;
+  padding-top: var(--hauteur-entete);
+  display: flex;
+  overflow: hidden;
+  background: #06162c url("../images/accueil-fond.svg?v=1.1") center / cover no-repeat;
+}
+
+.scene-svg {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Bandeau « Dernière réussite de la famille » (mur des réussites) : il prend sa propre
+   place sous l'en-tête et l'illustration descend d'autant, sans rétrécir. La page gagne
+   alors un ascenseur vertical ; sans bandeau (rien à montrer), rien ne change. */
+.scene { flex-direction: column; }
+.scene #famzak-mur-bandeau { flex: none; }
+.scene:has(#famzak-mur-bandeau:not([hidden])) {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+.scene:has(#famzak-mur-bandeau:not([hidden])) .scene-svg {
+  flex: none;
+  height: calc(100vh - var(--hauteur-entete));
+}
+@supports (height: 100dvh) {
+  .scene:has(#famzak-mur-bandeau:not([hidden])) .scene-svg { height: calc(100dvh - var(--hauteur-entete)); }
+}
+
+/* ---------- Page Frise et planches : le SVG remplit toute la largeur ---------- */
+
+/* Le dessin garde son format 16:9 (aucune déformation) et se règle sur l'espace libre :
+   il occupe toute la largeur à droite du menu vertical quand l'écran est assez haut ;
+   sinon sa hauteur ET sa largeur diminuent ensemble, et il est centré. Jamais d'ascenseur. */
+.frise {
+  --nav: 0px;                       /* hauteur de la barre de navigation (planches) */
+  --h-dispo: calc(100vh - var(--hauteur-entete) - var(--nav) - 3px);
+  padding-top: var(--hauteur-entete);
+  background: var(--nuit);
+}
+@supports (height: 100dvh) {
+  .frise { --h-dispo: calc(100dvh - var(--hauteur-entete) - var(--nav) - 3px); }
+}
+.planche { --nav: 3rem; }
+
+/* La frise et les planches tiennent toujours dans l'écran : aucun ascenseur, même à 1 px près */
+html:has(.frise), body.page-frise { overflow: hidden; }
+.frise { height: 100%; }
+
+.frise-svg {
+  --h: min(calc((100vw - var(--largeur-lateral)) * 9 / 16), var(--h-dispo));
+  display: block;
+  height: var(--h);
+  width: calc(var(--h) * 16 / 9);
+  margin: 0 auto;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(95, 212, 255, 0.12);
+}
+
+/* Barre de navigation des planches, toujours visible en bas de l'écran */
+.planche-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: var(--nav);
+  padding: 0 1.25rem;
+  background: var(--nuit-voile);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(95, 212, 255, 0.18);
+}
+.pn-milieu { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.75rem; }
+.pn-lien { font-size: 0.98rem; color: var(--texte-doux); text-decoration: none; transition: color 0.15s; }
+.pn-lien:hover, .pn-lien:focus-visible { color: var(--cyan); }
+.pn-fiche { color: #f2c879; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Écrans étroits ---------- */
+
+@media (max-width: 900px) {
+  :root { --hauteur-entete: 104px; --largeur-lateral: 6.5rem; }
+  .menu-lateral a { font-size: 0.85rem; padding: 0.5rem 0.5rem 0.5rem 0.7rem; white-space: normal; }
+
+  .entete { --menu-taille: 1.215rem; }
+  .menu { margin-left: 0; }
+
+  .entete {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.6rem 1rem 0;
+  }
+
+  .menu ul {
+    gap: 1.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.5rem;
+  }
+  .menu ul::-webkit-scrollbar { display: none; }
+
+}
+
+/* Écrans moyens et larges : la police du menu se règle par crans pour que les
+   dix entrées tiennent sans défiler, avec les 15 caractères avant « Accueil ».
+   La recherche n'occupe plus qu'une loupe, ce qui laisse la place au menu. */
+@media (min-width: 901px) {
+  .entete { gap: 1.25rem; padding: 0 1.5rem; }
+  .menu { margin-left: calc(7.5em - 1.25rem); }
+  .menu ul { gap: 0.55em; overflow-x: auto; scrollbar-width: none; }
+  .menu ul::-webkit-scrollbar { display: none; }
+}
+@media (min-width: 901px) and (max-width: 1999px) { .entete { --menu-taille: 1.11rem; } }
+@media (min-width: 901px) and (max-width: 1899px) { .entete { --menu-taille: 1.04rem; } }
+@media (min-width: 901px) and (max-width: 1799px) { .entete { --menu-taille: 0.97rem; } }
+@media (min-width: 901px) and (max-width: 1699px) { .entete { --menu-taille: 0.91rem; } }
+@media (min-width: 901px) and (max-width: 1599px) { .entete { --menu-taille: 0.8rem; } }
+@media (min-width: 901px) and (max-width: 1439px) { .entete { --menu-taille: 0.75rem; } }
+@media (min-width: 901px) and (max-width: 1365px) { .entete { --menu-taille: 0.69rem; } }
+@media (min-width: 901px) and (max-width: 1279px) { .entete { --menu-taille: 0.61rem; } }
+@media (min-width: 901px) and (max-width: 1099px) { .entete { --menu-taille: 0.54rem; } }
+@media (min-width: 901px) and (max-width: 999px) { .entete { --menu-taille: 0.47rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu a, .menu a::after, .menu-lateral a { transition: none; }
+}
+
+/* Défi interactif (planche 6 du confinement) */
+.pn-defi { font: inherit; cursor: pointer; background: rgba(243,207,122,.12); border: 1px solid rgba(243,207,122,.6); color: inherit; border-radius: 999px; padding: 2px 12px; }
+.defi-dialog { max-width: 640px; width: calc(100% - 32px); max-height: calc(100vh - 40px); overflow: auto; border: 1px solid rgba(255,255,255,.18); border-radius: 16px; background: #0e1726; color: #e8eef8; padding: 22px 24px; }
+.defi-dialog::backdrop { background: rgba(3,8,18,.72); }
+.defi-dialog h2 { margin: 0 0 6px; }
+.defi-intro { opacity: .85; margin: 0 0 6px; }
+.defi-fermer { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: inherit; font-size: 20px; cursor: pointer; }
+.defi-badge { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: rgba(243,207,122,.14); border: 1px solid rgba(243,207,122,.6); }

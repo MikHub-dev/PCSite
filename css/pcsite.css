@@ -1,0 +1,116 @@
+/* Version : 1.0 */
+/* =====================================================================
+   PCSite — réglages propres au site (complète css/style.css, repris de QuantumSite)
+   - pas de menu vertical : sa largeur est ramenée à zéro, sur tous les écrans ;
+   - page d'accueil : titre et cartes par-dessus le fond de QuantumSite ;
+   - pages Chimie du vivant : la page occupe tout l'espace sous l'en-tête.
+   ===================================================================== */
+
+:root { --largeur-lateral: 0px; }
+
+/* ---------- Accueil ---------- */
+
+.page-accueil .scene {
+  display: block;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.pc-accueil {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vh, 3.2rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+.pc-accueil h1 {
+  margin: 0;
+  padding-left: 1.1rem;
+  border-left: 3px solid var(--cyan);
+  font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--texte);
+}
+
+.pc-sous-titre {
+  margin: 0.6rem 0 0 1.1rem;
+  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+  color: var(--texte-doux);
+}
+
+.pc-groupe { margin-top: clamp(1.6rem, 4vh, 2.6rem); }
+
+.pc-groupe h2 {
+  margin: 0 0 0.9rem;
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  font-weight: 500;
+  color: var(--cyan);
+}
+
+.pc-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.pc-carte {
+  display: block;
+  padding: 1rem 1.15rem 1.1rem;
+  color: var(--texte);
+  text-decoration: none;
+  background: var(--nuit-voile);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(95, 212, 255, 0.18);
+  border-radius: 12px;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+
+.pc-carte h3 { margin: 0 0 0.35rem; font-size: 1.15rem; font-weight: 600; }
+.pc-carte p  { margin: 0; font-size: 0.95rem; line-height: 1.45; color: var(--texte-doux); }
+
+.pc-carte:hover,
+.pc-carte:focus-visible {
+  border-color: var(--cyan);
+  background: rgba(95, 212, 255, 0.1);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+/* ---------- Pages Chimie du vivant : une page entière sous l'en-tête ---------- */
+
+html:has(.chimie-cadre), body.page-chimie { overflow: hidden; }
+
+.chimie-cadre {
+  position: fixed;
+  inset: var(--hauteur-entete) 0 0 0;
+  background: #0e1228;
+}
+
+.chimie-cadre iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #0e1228;
+}
+
+/* Lien pour ouvrir la page seule (utile aussi à la recherche du site) */
+.chimie-ouvrir {
+  position: absolute;
+  right: 1.2rem;
+  bottom: 0.8rem;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+  text-decoration: none;
+  background: var(--nuit-voile);
+  border: 1px solid rgba(95, 212, 255, 0.18);
+  border-radius: 999px;
+}
+.chimie-ouvrir:hover,
+.chimie-ouvrir:focus-visible { color: var(--texte); border-color: var(--cyan); outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-carte { transition: none; }
+}

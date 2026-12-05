@@ -1,0 +1,339 @@
+/* Version : 1.5 */
+/* =====================================================================
+   QuantumSite — page « Le solide »
+   Complète css/style.css (en-tête, couleurs du site).
+   Même fond, mêmes marges et même typographie que la page Philosophie.
+   ===================================================================== */
+
+.page-solide {
+  --serif: "Spectral", "Cambria Math", "STIX Two Text", Georgia, serif;
+  --trait: rgba(159, 179, 214, 0.22);
+  --cyan-voile: rgba(95, 212, 255, 0.12);
+}
+
+/* L'image de l'accueil, floutée et assombrie, fixée derrière le contenu */
+.page-solide::before {
+  content: "";
+  position: fixed;
+  inset: -40px;
+  z-index: -1;
+  background: url("../images/fond-accueil.jpeg") center / cover no-repeat;
+  filter: blur(30px) brightness(0.32) saturate(1.2);
+}
+
+.solide {
+  padding: calc(var(--hauteur-entete) + 2.75rem) clamp(1rem, 3vw, 3.5rem) 4rem;
+}
+
+/* ---------- Titre ---------- */
+
+.solide-titre {
+  margin: 0 0 clamp(1.5rem, 3.5vh, 2.25rem);
+  padding-left: 1.1rem;
+  border-left: 3px solid var(--cyan);
+}
+
+.solide-titre h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--texte);
+}
+
+.solide-titre .sous-titre {
+  margin: 0.45rem 0 0;
+  font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+  color: var(--texte-doux);
+}
+
+/* ---------- Parties ---------- */
+
+.partie {
+  padding: clamp(1.6rem, 3.5vh, 2.2rem) 0;
+  border-top: 1px solid var(--trait);
+  scroll-margin-top: calc(var(--hauteur-entete) + 1rem);
+}
+
+.partie h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--texte);
+}
+
+.partie p {
+  margin: 0 0 0.9rem;
+  font-family: var(--serif);
+  font-size: clamp(1.02rem, 1.15vw, 1.14rem);
+  line-height: 1.7;
+  color: #d5e0f5;
+  hyphens: auto;
+}
+
+.partie p:last-child { margin-bottom: 0; }
+
+.partie a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-decoration-color: rgba(95, 212, 255, 0.45);
+  text-underline-offset: 0.18em;
+}
+.partie a:hover { text-decoration-color: var(--cyan); }
+.partie a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 2px; }
+
+/* L'énoncé examiné */
+.partie .enonce {
+  margin: 0 0 1.1rem;
+  padding: 0.75rem 1.2rem;
+  border: 1px solid var(--trait);
+  border-radius: 10px;
+  background: rgba(8, 20, 48, 0.55);
+  font-style: italic;
+  color: var(--texte);
+}
+
+/* La proposition de fiche */
+.partie .fiche {
+  margin: 0.4rem 0 0;
+  padding: 0.9rem 1.1rem;
+  border-left: 2px solid var(--cyan);
+  border-radius: 0 6px 6px 0;
+  background: var(--cyan-voile);
+  color: var(--texte);
+}
+
+/* ---------- Tableau des étapes (version 1.1) ---------- */
+
+/* Les dessins reprennent les couleurs de la légende ; --t est le gris des traits neutres. */
+.etapes-cadre { --t: #a9bbdb; --fil: #d4537e; }
+
+.etapes {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--texte);
+}
+
+.etapes th {
+  padding: 0.6rem 0.6rem;
+  border-bottom: 1px solid rgba(159, 179, 214, 0.45);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: left;
+  color: var(--texte);
+  white-space: nowrap;
+}
+
+.etapes td {
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--trait);
+  vertical-align: middle;
+}
+
+.partie .etapes td p {
+  margin: 0;
+  font-size: clamp(0.98rem, 1.05vw, 1.06rem);
+  line-height: 1.5;
+}
+
+.etapes td.n,
+.etapes td.na {
+  text-align: center;
+  font-size: 1rem;
+  color: var(--texte-doux);
+}
+
+.etapes td.el { width: 11rem; }
+.partie .etapes td.el p { font-family: inherit; font-weight: 500; color: var(--texte); hyphens: manual; }
+
+/* Colonnes des dessins (160 px) et fil rose qui relie les images d'une ligne à l'autre */
+.etapes td.s,
+.etapes td.v { position: relative; width: 160px; padding: 14px 8px; }
+.etapes th.col-s,
+.etapes th.col-v { text-align: center; }
+.etapes td svg { display: block; position: relative; margin: 0 auto; overflow: hidden; }
+.etapes td svg text.ts { font-family: "Jost", "Segoe UI", system-ui, sans-serif; font-size: 12px; }
+
+.etapes td.s::before,
+.etapes td.s::after,
+.etapes td.v::before,
+.etapes td.v::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 1px);
+  height: calc(50% - 82px);
+  border-left: 2px solid var(--fil);
+}
+.etapes td.v::before,
+.etapes td.v::after { height: calc(50% - 92px); }
+.etapes td.s::before,
+.etapes td.v::before { top: 0; }
+.etapes td.s::after,
+.etapes td.v::after { bottom: 0; }
+.etapes tbody tr:first-child td::before,
+.etapes tbody tr:last-child td::after,
+.etapes td.s.fin::after { display: none; }
+
+.etapes .cap {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  line-height: 16px;
+  text-align: center;
+  color: var(--texte-doux);
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin-top: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+.legende span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.legende b { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.legende b.cadre-rose { width: 12px; height: 12px; border: 1.5px dashed var(--fil, #d4537e); border-radius: 2px; }
+
+/* ---------- Encadré : la bifurcation ---------- */
+
+.encadre {
+  padding: clamp(1rem, 2.5vw, 1.6rem) clamp(1rem, 2.5vw, 1.8rem);
+  border: 1px solid rgba(95, 212, 255, 0.35);
+  border-left: 3px solid var(--cyan);
+  border-radius: 0 10px 10px 0;
+  background: rgba(8, 20, 48, 0.62);
+  scroll-margin-top: calc(var(--hauteur-entete) + 1rem);
+}
+
+.partie .encadre h2 {
+  margin-bottom: 0.9rem;
+  font-size: clamp(1.3rem, 2.1vw, 1.75rem);
+}
+
+.encadre ul {
+  margin: 0 0 0.9rem;
+  padding-left: 1.3rem;
+}
+
+.encadre li {
+  margin-bottom: 0.45rem;
+  font-family: var(--serif);
+  font-size: clamp(1.02rem, 1.15vw, 1.14rem);
+  line-height: 1.7;
+  color: #d5e0f5;
+}
+.encadre li::marker { color: var(--cyan); }
+
+/* ---------- Étapes : deux étapes par ligne, dessins doublés (version 1.2) ----------
+   Chaque étape devient une fiche : numéro et nom, texte court, puis les dessins (320 px).
+   Ligne 1 = étapes 1 et 2, ligne 2 = étapes 3 et 4, etc. Le fil rose vertical est retiré,
+   car il reliait les lignes entre elles. */
+@media (min-width: 761px) {
+  .etapes thead { display: none; }
+  .etapes { display: block; }
+  .etapes tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  .etapes tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 0.35rem 0.6rem;
+    padding: 0.9rem 0 1rem;
+    border-bottom: 1px solid var(--trait);
+  }
+  .etapes td { display: block; padding: 0; border: 0; }
+
+  .etapes td.n {
+    position: absolute;
+    top: 0.9rem;
+    left: 0;
+    width: 1.8rem;
+    text-align: left;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .etapes td.na { display: none; }
+  .etapes td.el { grid-column: 1 / -1; width: auto; padding-left: 1.8rem; }
+  .partie .etapes td.el p { font-size: 1.02rem; }
+  .etapes td.txt { grid-column: 1 / -1; }
+  .partie .etapes td.txt p { font-size: 0.95rem; line-height: 1.45; }
+
+  .etapes td.s,
+  .etapes td.v { width: auto; padding: 0.3rem 0 0; }
+  .etapes td.s { grid-column: 1; }
+  .etapes td.v { grid-column: 2; }
+
+  /* Dessins : 160 px doublés en 320 px, ou la largeur de leur demi-fiche si elle est plus petite */
+  .etapes td svg { width: 100%; max-width: 320px; height: auto; aspect-ratio: 1 / 1; }
+  .etapes .cap { font-size: 0.85rem; line-height: 1.3; }
+  .partie .etapes td p.cap-note { margin: 0.5rem 0 0; font-family: inherit; font-size: 0.8rem; line-height: 1.4; text-align: center; hyphens: manual; color: var(--texte-doux); }
+
+  /* Plus de fil rose vertical ; l'ancien ::before sert d'intitulé au dessin */
+  .etapes-cadre .etapes tbody tr td.s::after,
+  .etapes-cadre .etapes tbody tr td.v::after { display: none; }
+  .etapes-cadre .etapes tbody tr td.s::before,
+  .etapes-cadre .etapes tbody tr td.v::before {
+    content: "Non vivant";
+    display: block;
+    position: static;
+    height: auto;
+    margin-bottom: 4px;
+    border: 0;
+    font-size: 0.8rem;
+    text-align: center;
+    color: var(--texte-doux);
+  }
+  .etapes-cadre .etapes tbody tr td.v::before { content: "Vivant"; }
+}
+
+/* Très grands écrans : texte réduit à gauche, les deux dessins de 320 px à droite */
+@media (min-width: 1860px) {
+  .etapes tbody tr {
+    grid-template-columns: minmax(0, 1fr) 320px 320px;
+    grid-template-rows: auto 1fr;
+    column-gap: 0.9rem;
+  }
+  .etapes tbody tr:nth-child(n+12) { grid-template-columns: minmax(0, 1fr) 320px; }
+  .etapes td.el { grid-column: 1; grid-row: 1; }
+  .etapes td.txt { grid-column: 1; grid-row: 2; }
+  .etapes td.s { grid-column: 2; grid-row: 1 / span 2; }
+  .etapes td.v { grid-column: 3; grid-row: 1 / span 2; }
+  .etapes tbody tr:nth-child(n+12) td.v { grid-column: 2; }
+}
+
+/* ---------- Écrans étroits ---------- */
+
+@media (max-width: 900px) {
+  .solide { padding-top: calc(var(--hauteur-entete) + 1.75rem); }
+}
+
+/* Tableau en fiches : numéro et élément, texte, puis les deux dessins côte à côte */
+@media (max-width: 760px) {
+  .etapes thead { display: none; }
+  .etapes,
+  .etapes tbody { display: block; }
+  .etapes tr {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr 1fr;
+    gap: 0.4rem 0.5rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--trait);
+  }
+  .etapes td { display: block; padding: 0; border: 0; }
+  .etapes td.n { text-align: left; }
+  .etapes td.el { grid-column: 2 / 4; width: auto; }
+  .etapes td.txt { grid-column: 1 / 4; }
+  .etapes td.s { grid-column: 1 / 3; width: auto; padding: 0.3rem 0 0; }
+  .etapes td.v { grid-column: 3 / 4; width: auto; padding: 0.3rem 0 0; }
+  .etapes tr:nth-child(n+12) td.v { grid-column: 1 / 4; }
+  .etapes td.na { display: none; }
+  .etapes td.s::before, .etapes td.s::after,
+  .etapes td.v::before, .etapes td.v::after { display: none; }
+  .etapes td svg { width: 100%; max-width: 160px; height: auto; }
+}
+
