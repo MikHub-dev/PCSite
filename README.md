@@ -11,6 +11,7 @@ Site de Physique Chimie, construit sur le même modèle que QuantumSite (même e
 - **Satellites quantiques** (`satellites-quantiques.html`) : cours interactif « Internet quantique par satellite » (venu de QuantumSite).
 - **La chiralité** (`chiralite.html`) : de l'interaction faible aux molécules du vivant, avec figures SVG (venu de QuantumSite).
 - **Milli et mini robots** (`milli-mini-robots.html`) : les robots d'origami magnétiques (venu de QuantumSite).
+- **Quiz** (`quiz.html`) : quiz commun aux cinq thèmes, avec un filtre par thème, la correction après chaque réponse, un score conservé dans le navigateur (`localStorage`, clé `pcsite.quiz.v1`) et une liste « à revoir ».
 
 ## Structure
 
@@ -21,6 +22,7 @@ Site de Physique Chimie, construit sur le même modèle que QuantumSite (même e
 - `satellites-quantiques.html`, `css/satellites-quantiques.css` : la page Satellites quantiques (ses règles CSS sont préfixées par `.qsat`, son JavaScript est inclus dans la page).
 - `chiralite.html`, `css/chiralite.css`, `css/solide.css` : la page La chiralité.
 - `milli-mini-robots.html`, `css/robots.css` : la page Milli et mini robots.
+- `quiz.html`, `css/quiz.css`, `js/quiz.js`, `js/quiz-donnees.js` : la page Quiz. `quiz-donnees.js` est généré (questions écrites à la main pour la chimie du vivant, la chiralité et les robots, questions des satellites reprises de leur page, questions « quel mot ? » tirées des définitions du dictionnaire). Pour ajouter des questions, modifier `scripts/build_quiz_data.py` puis le relancer ; ne pas éditer ce fichier à la main.
 - `js/recherche.js`, `css/recherche.css` : la recherche du site, reprise de QuantumSite.
 - `css/style.css` : styles communs (en-tête, accueil). `css/pcsite.css` : réglages propres à PCSite (pas de menu vertical, accueil, pages Chimie du vivant).
 - `images/` : fonds repris de QuantumSite.
