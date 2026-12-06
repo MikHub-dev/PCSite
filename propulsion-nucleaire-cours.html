@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script src="https://mikhub-dev.github.io/RoutineSite/famzak-verrou.js?v=3" onerror="document.documentElement.hidden=true"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Propulsion nucléaire, calculs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* Plan : feuille de calcul d'ingénieur. Fond bleu-gris froid, accent sarcelle pour les données,
+   orange "flamme" pour la poussée et les pertes, violet pour le pilotage. Colonne unique de lecture. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --ink:#142033; --muted:#55627a; --line:#d5dce8;
+  --accent:#0b6e84; --accent-soft:#dff0f4; --flame:#c2501a; --flame-soft:#fbe9df; --violet:#4f46a5; --good:#1f7a4d; --bad:#b42318; --grid:#e3e8f0;
+  --display:'Source Serif 4',Georgia,serif; --body:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1420; --surface:#141d2c; --ink:#e5ebf4; --muted:#98a5bb; --line:#27334a;
+  --accent:#4cc3dc; --accent-soft:#12303a; --flame:#ff9a62; --flame-soft:#3a2417; --violet:#a9a3f5; --good:#62d29a; --bad:#ff8f84; --grid:#1d2839; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0d1420; --surface:#141d2c; --ink:#e5ebf4; --muted:#98a5bb; --line:#27334a;
+  --accent:#4cc3dc; --accent-soft:#12303a; --flame:#ff9a62; --flame-soft:#3a2417; --violet:#a9a3f5; --good:#62d29a; --bad:#ff8f84; --grid:#1d2839; color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-text-size-adjust:100%}
+main{max-width:900px;margin:0 auto;padding:28px 18px 80px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(28px,5vw,40px);font-weight:600}
+h2{font-size:clamp(22px,3.5vw,28px);font-weight:600;margin-top:12px}
+h3{font-size:18px;font-weight:600;margin:22px 0 6px}
+p{margin:10px 0;max-width:68ch}
+a{color:var(--accent)}
+.lead{color:var(--muted);font-size:17px;max-width:62ch}
+.kicker{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+nav.toc a{font-size:13px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none}
+section{margin-top:44px;padding-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:22px 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font:500 24px var(--mono);font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+.eq{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:4px 14px;margin:14px 0;overflow-x:auto}
+.eq p{margin:6px 0}
+.note{font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding-left:12px;margin:14px 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+.panel h3{margin-top:0}
+.ctl{display:grid;grid-template-columns:minmax(120px,190px) 1fr 86px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.ctl output,.ctl input[type=number]{font:500 14px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.ctl input[type=number]{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.ctl.n{grid-template-columns:minmax(120px,190px) 120px 1fr}
+input[type=range]{width:100%;accent-color:var(--accent);min-width:0}
+select{font:14px var(--body);padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:500 13px var(--body);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.out div{background:var(--bg);border-radius:8px;padding:9px 11px}
+.out small{display:block;font-size:12px;color:var(--muted)}
+.out b{font:500 18px var(--mono);font-variant-numeric:tabular-nums}
+.out b.big{font-size:22px}
+canvas{display:block;width:100%;height:270px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.r,th.r{text-align:right}
+.ok{color:var(--good);font-weight:600}.warn{color:var(--flame);font-weight:600}
+.bars{display:grid;gap:7px;margin:12px 0}
+.bar{display:grid;grid-template-columns:minmax(130px,230px) 1fr 74px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:3px;background:var(--accent)}
+.bar.mix i{background:var(--flame)}
+.bar span.v{font:500 13px var(--mono);text-align:right}
+.stack{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--bg);margin:10px 0 6px}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.legend em{font-style:normal;display:inline-flex;align-items:center;gap:6px}
+.legend em::before{content:"";width:11px;height:11px;border-radius:3px;background:var(--c)}
+.badge{display:inline-block;font:600 13px var(--mono);padding:4px 10px;border-radius:999px}
+.badge.yes{background:var(--accent-soft);color:var(--good)}
+.badge.no{background:var(--flame-soft);color:var(--bad)}
+footer{margin-top:50px;font-size:13px;color:var(--muted)}
+@media (max-width:620px){.ctl,.ctl.n{grid-template-columns:1fr 80px}.ctl label,.ctl.n label{grid-column:1/-1}.ctl.n input[type=number]{grid-column:1}.bar{grid-template-columns:1fr 70px}.bar label{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.anim-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.anim-tabs button{min-height:40px;padding:0 14px;border-radius:999px;font-weight:600}
+.anim-tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.anim-stage{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#070b14;aspect-ratio:16/9}
+.anim-svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.anim-svg:active{cursor:grabbing}
+.anim-svg:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.anim-hud{margin:8px 0 0;min-height:44px;font:500 13px/1.5 var(--mono);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.anim-bar{display:grid;gap:10px;margin:10px 0}
+.anim-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.anim-row .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.anim-row label{font-size:13px;color:var(--muted)}
+.anim-row output{font:500 13px var(--mono);min-width:48px;text-align:right}
+.anim-row input[type=range]{width:150px}
+.anim-row input.scrub{flex:1 1 220px;width:auto}
+.anim-bar button{min-height:40px;min-width:44px;padding:0 12px}
+.anim-bar button.main{background:var(--accent);border-color:var(--accent);color:var(--bg);min-width:110px}
+.anim-desc{font-size:14px;color:var(--muted);max-width:75ch}
+.anim-hint{font-size:12px;color:var(--muted)}
+.ns{vector-effect:non-scaling-stroke}
+
+.anim-end{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:92%;text-align:center;font:600 12px/1.45 var(--mono);color:#fff;background:rgba(7,11,20,.88);border:1px solid var(--accent);border-radius:8px;padding:8px 14px;pointer-events:none}.anim-end[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">Carburant nucléaire · Orion, NERVA, DRACO</div>
+  <h1>Le noyau, un carburant des millions de fois plus dense</h1>
+  <p class="lead">Comment l'énergie du noyau atomique peut propulser une fusée, par explosions (Orion) ou par chauffage d'hydrogène (NERVA), et pourquoi aucune des deux n'a volé. Les données, les formules et des simulations à manipuler. Tous les chiffres ont été recalculés (tableau de contrôle en bas de page).</p>
+  <nav class="toc" aria-label="Sommaire">
+    <a href="#noyau">Énergie du noyau</a><a href="#orion">Orion</a><a href="#nerva">NERVA</a><a href="#mars">Mars et rentabilité</a><a href="#animations">Animations</a><a href="#histoire">Qui a trouvé quoi</a><a href="#controle">Vérification</a>
+  </nav>
+  <div class="tiles">
+    <div class="tile"><b>6 millions</b><span>de fois plus d'énergie par kilo en fission qu'en chimie</span></div>
+    <div class="tile"><b>&lt; 1 t</b><span>de propergol par tonne utile pour 10 km/s avec Orion</span></div>
+    <div class="tile"><b>8 à 9 km/s</b><span>vitesse des gaz d'un moteur nucléaire thermique</span></div>
+    <div class="tile"><b>1973</b><span>fin du programme NERVA, sans accident ni échec technique</span></div>
+  </div>
+</header>
+
+<section id="noyau">
+  <div class="kicker">1 · L'énergie du noyau</div>
+  <h2>Dans un atome, presque toute la masse tient dans une tête d'épingle</h2>
+  <p>La chimie ne touche qu'aux électrons de la couche externe : les atomes se réarrangent et une infime différence d'énergie part en chaleur. Au centre de l'atome se trouve le noyau, découvert par Ernest Rutherford en 1911. Si l'atome avait la taille d'un stade de football, le noyau serait une tête d'épingle posée au centre de la pelouse, et il concentrerait 99,9 % de la masse.</p>
+  <p>Pour comparer les carburants avec une même règle, on regarde quelle fraction de leur masse devient de l'énergie. Albert Einstein a montré en 1905 que la masse est une forme d'énergie, avec un taux de change énorme : le carré de la vitesse de la lumière.</p>
+  <div class="eq">
+    $$E=f\,m\,c^{2}\qquad \text{avec } f=\frac{\Delta m}{m}\;\text{(défaut de masse)}$$
+    <p style="font-size:14px;color:var(--muted)">E énergie libérée (J), m masse de combustible (kg), c = 299 792 458 m/s, f fraction de masse qui disparaît pendant la réaction.</p>
+  </div>
+  <p>La fission de l'uranium 235 libère environ 200 MeV par noyau : Lise Meitner et Otto Frisch l'ont estimé en 1939, quelques semaines après la découverte de la fission par Otto Hahn et Fritz Strassmann. Cela représente 0,09 % de la masse. La fusion de noyaux légers va plus loin : Hans Bethe a décrit en 1939 comment elle alimente les étoiles.</p>
+
+  <div class="panel">
+    <h3>Fraction de masse convertie, selon la réaction</h3>
+    <div class="bars" id="nbars" aria-label="Énergie par kilo, échelle logarithmique"></div>
+    <div class="tw"><table id="ntab"><thead><tr><th>Réaction</th><th class="r">Fraction f</th><th class="r">Énergie par kg</th><th class="r">Rapport à la chimie</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" style="margin-bottom:0">Les barres suivent une échelle logarithmique : chaque graduation vaut mille fois la précédente. Les 0,4 % de la fusion deutérium et hélium 3 valent plus de quatre fois la fission.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Simulation : un cube d'uranium 235, entièrement fissionné</h3>
+    <div class="ctl"><label for="cSide">Côté du cube (cm)</label><input id="cSide" type="range" min="0.5" max="5" step="0.1" value="1.5"><output id="cSidev"></output></div>
+    <div class="out">
+      <div><small>Masse (densité 19,05 g/cm³)</small><b id="cMass"></b></div>
+      <div><small>Énergie libérée</small><b id="cE"></b></div>
+      <div><small>Équivalent en kérosène</small><b class="big" id="cKero"></b></div>
+      <div><small>Équivalent en TNT</small><b id="cTnt"></b></div>
+    </div>
+    <p class="note" style="margin-bottom:0">Un morceau de sucre d'uranium vaut environ 120 tonnes de kérosène. Hypothèse : fission complète (f = 0,09 %), ce que ne fait aucun réacteur réel.</p>
+  </div>
+  <p>Reste à savoir comment mettre cette énergie dans les gaz d'une fusée. Deux méthodes ont été étudiées sérieusement : faire exploser des bombes à l'extérieur, ou chauffer un gaz à l'intérieur d'un réacteur.</p>
+</section>
+
+<section id="orion">
+  <div class="kicker">2 · Orion, propulsion par impulsions nucléaires</div>
+  <h2>Lâcher des bombes derrière le vaisseau</h2>
+  <p>L'idée remonte à 1955 : Stanislaw Ulam et Cornelius Everett étudient la propulsion par explosions nucléaires extérieures. En 1957 et 1958, Ted Taylor relance le projet chez General Atomics à San Diego, rejoint par Freeman Dyson. Le principe : une petite bombe explose à quelques dizaines de mètres derrière le vaisseau, la matière projetée frappe une grande plaque d'acier montée sur amortisseurs, puis une deuxième bombe est lâchée, et ainsi de suite.</p>
+  <p>Chaque impulsion transmet au vaisseau la quantité de mouvement de la matière projetée. C'est l'équation de la fusée, version discrète, avec une vitesse d'éjection effective bien plus grande qu'en chimie.</p>
+  <div class="eq">
+    $$\Delta v_k=\frac{m_b\,v_e}{M_k}\qquad M_{k+1}=M_k-m_b\qquad \Delta v_{\text{total}}=v_e\,\ln\frac{M_0}{M_f}$$
+    <p style="font-size:14px;color:var(--muted)">m<sub>b</sub> masse de matière éjectée par impulsion, v<sub>e</sub> vitesse d'éjection effective, M<sub>k</sub> masse du vaisseau avant l'impulsion k. Selon les versions du projet, v<sub>e</sub> valait de 4 à 10 fois celle du RS-25, soit 18 à 44 km/s (I<sub>sp</sub> de 1 800 à 4 500 s).</p>
+  </div>
+  <p>Avec ces vitesses, la facture de propergol s'effondre : pour gagner 10 km/s, la masse nécessaire par tonne utile passe de 8,7 tonnes (chimie) à 0,76 tonne pour 18 km/s et 0,25 tonne pour 44 km/s.</p>
+
+  <div class="panel">
+    <h3>Simulation : un vaisseau Orion impulsion par impulsion</h3>
+    <p style="margin-top:0">Valeurs de démonstration, qui ne décrivent pas un plan historique précis. La plaque et les amortisseurs sont supposés transmettre toute l'impulsion.</p>
+    <div class="ctl"><label for="oM">Masse du vaisseau (t)</label><input id="oM" type="range" min="500" max="8000" step="100" value="4000"><output id="oMv"></output></div>
+    <div class="ctl"><label for="oVe">Vitesse d'éjection effective (km/s)</label><input id="oVe" type="range" min="10" max="50" step="1" value="30"><output id="oVev"></output></div>
+    <div class="ctl"><label for="oMb">Matière par impulsion (kg)</label><input id="oMb" type="range" min="100" max="3000" step="50" value="1000"><output id="oMbv"></output></div>
+    <div class="ctl"><label for="oRate">Impulsions par seconde</label><input id="oRate" type="range" min="0.2" max="5" step="0.1" value="2"><output id="oRatev"></output></div>
+    <div class="ctl"><label for="oDv">Δv visé (km/s)</label><input id="oDv" type="range" min="2" max="20" step="0.5" value="10"><output id="oDvv"></output></div>
+    <div class="out">
+      <div><small>Impulsions nécessaires</small><b id="oN"></b></div>
+      <div><small>Matière consommée</small><b id="oMass"></b></div>
+      <div><small>Durée de la poussée</small><b id="oTime"></b></div>
+      <div><small>Poussée / poids au départ</small><b id="oTwr"></b></div>
+    </div>
+    <canvas id="c2a" role="img" aria-label="Vitesse gagnée en fonction du temps pour Orion"></canvas>
+    <p class="note">La courbe est légèrement convexe : à chaque impulsion le vaisseau est un peu plus léger, donc la même impulsion l'accélère davantage. Si la poussée sur poids est inférieure à 1, le vaisseau ne décolle pas du sol.</p>
+  </div>
+
+  <h3>Pourquoi « plus c'est gros, plus c'est facile »</h3>
+  <p>Pour un petit engin, la pression d'une explosion proche est insupportable. Avec une bombe donnée, elle diminue quand la plaque s'élargit, parce que la même impulsion se répartit sur une surface plus grande. Ted Taylor en tira que le grand vaisseau est le bon concept, et le petit le mauvais.</p>
+  <div class="eq">$$\bar p=\frac{I}{A\,\tau}=\frac{m_b\,v_e}{\pi\,(D/2)^{2}\,\tau}\propto\frac1{D^{2}}$$
+  <p style="font-size:14px;color:var(--muted)">I impulsion transmise par une explosion (N·s), A surface de la plaque, D son diamètre, τ durée du contact (de l'ordre de quelques millisecondes). Pression moyenne seulement, sans pic local.</p></div>
+  <div class="panel">
+    <h3>Pression moyenne sur la plaque</h3>
+    <div class="ctl"><label for="oD">Diamètre de la plaque (m)</label><input id="oD" type="range" min="5" max="60" step="1" value="41"><output id="oDv2"></output></div>
+    <div class="ctl"><label for="oTau">Durée du contact (ms)</label><input id="oTau" type="range" min="1" max="10" step="0.5" value="3"><output id="oTauv"></output></div>
+    <div class="out">
+      <div><small>Impulsion d'une explosion</small><b id="pI"></b></div>
+      <div><small>Gain de vitesse par impulsion</small><b id="pDv"></b></div>
+      <div><small>Pression moyenne</small><b class="big" id="pP"></b></div>
+    </div>
+    <canvas id="c2b" role="img" aria-label="Pression moyenne sur la plaque en fonction de son diamètre"></canvas>
+    <p class="note" style="margin-bottom:0">L'acier de construction résiste à des centaines de mégapascals. Une pression moyenne de quelques mégapascals est donc supportable, alors que la même bombe sur une plaque de 5 mètres ne l'est plus.</p>
+  </div>
+
+  <h3>Pourquoi Orion n'a jamais décollé</h3>
+  <p>Le problème n'est pas technique. Dyson a estimé lui-même, avec les critères de l'époque, qu'un décollage depuis le sol causerait de l'ordre de 1 à 10 décès par cancer à l'échelle de la planète, un chiffre qu'il jugea plus tard inacceptable. Surtout, le projet n'avait pas de commanditaire : la NASA, créée en 1958, refusait un engin à bombes, et l'armée de l'air ne voulait pas d'une mission d'exploration. Le traité d'interdiction partielle des essais nucléaires de 1963 rend illégale l'explosion dans l'atmosphère et dans l'espace. Dyson a préféré le traité à son vaisseau. Orion s'arrête en 1965.</p>
+  <p class="note">Le rapport final concluait qu'aucune raison technique n'empêchait le concept. Dyson y voyait une avancée étouffée par la politique. Cette lecture se discute, puisqu'il a lui-même choisi le traité.</p>
+</section>
+
+<section id="nerva">
+  <div class="kicker">3 · NERVA, propulsion nucléaire thermique</div>
+  <h2>Un réacteur qui chauffe de l'hydrogène</h2>
+  <p>Seconde manière d'utiliser le noyau, plus calme : garder la fission à l'intérieur d'un réacteur. Un hydrogène liquide le traverse, se réchauffe, puis s'échappe par la tuyère. Il n'y a ni combustion ni oxygène. Le programme démarre en 1955 à Los Alamos sous le nom de Rover. Il devient NERVA avec la NASA, avec des essais dans le désert du Nevada. Le réacteur Phoebus 2A dépasse 4 000 MW en 1968, le plus puissant jamais testé, et le moteur complet XE-Prime démarre 28 fois. Le principe repose sur la première pile atomique d'Enrico Fermi (1942).</p>
+  <p>Les gaz sortent à 8 ou 9 km/s, environ deux fois plus vite que ceux du RS-25. Or l'uranium contient 6 millions de fois plus d'énergie que la chimie. Où est passé le reste ?</p>
+
+  <h3>Les fragments de fission vont presque à la vitesse idéale</h3>
+  <p>Quand un noyau d'uranium 235 se casse, les deux morceaux partent à plusieurs pour cent de la vitesse de la lumière et emportent plus de 80 % de l'énergie. Si on pouvait les envoyer directement dans la tuyère, ce serait l'échappement idéal.</p>
+  <div class="eq">$$v=\sqrt{\frac{2E_c}{m}}$$</div>
+  <div class="tw"><table id="ftab"><thead><tr><th>Fragment</th><th class="r">Énergie</th><th class="r">Masse</th><th class="r">Vitesse</th><th class="r">Part de c</th><th class="r">I<sub>sp</sub> équivalent</th></tr></thead><tbody></tbody></table></div>
+  <p>Dans un combustible solide, ces fragments s'arrêtent après quelques millièmes de millimètre et leur énergie devient de la chaleur. Dans NERVA, le seul moyen de la transmettre au gaz est de chauffer l'hydrogène au contact du cœur. Le cœur doit donc rester solide et plus chaud que le gaz, ce qui limite la température d'éjection à environ 2 000 à 2 500 K.</p>
+
+  <div class="panel">
+    <h3>Simulation : le gain vient de la légèreté, pas de la chaleur</h3>
+    <p style="margin-top:0">On reprend la vitesse d'éjection d'une tuyère idéale (Saint-Venant et Wantzel, 1839), établie pour la propulsion chimique.</p>
+    <div class="eq" style="margin-top:0">$$v_e=\sqrt{\frac{2\gamma}{\gamma-1}\;\frac{R\,T_c}{M}\left[1-\left(\frac{p_e}{p_c}\right)^{\frac{\gamma-1}{\gamma}}\right]}$$</div>
+    <div class="btns" id="npresets">
+      <button data-p="rs25">Chimique : vapeur d'eau, hydrogène en excès (RS-25)</button>
+      <button data-p="nerva">Nucléaire : hydrogène chauffé à 2 270 K</button>
+      <button data-p="steam">Vapeur d'eau à 2 000 K</button>
+    </div>
+    <div class="ctl"><label for="nT">Température des gaz (K)</label><input id="nT" type="range" min="1500" max="3600" step="10" value="2270"><output id="nTv"></output></div>
+    <div class="ctl"><label for="nM">Masse molaire (g/mol)</label><input id="nM" type="range" min="2" max="22" step="0.1" value="2.0"><output id="nMv"></output></div>
+    <div class="ctl"><label for="nG">γ</label><input id="nG" type="range" min="1.1" max="1.67" step="0.01" value="1.35"><output id="nGv"></output></div>
+    <div class="out">
+      <div><small>Vitesse d'éjection</small><b class="big" id="nVe"></b></div>
+      <div><small>Impulsion spécifique</small><b id="nIsp"></b></div>
+      <div><small>Propergol par tonne utile, 10 km/s</small><b id="nProp"></b></div>
+    </div>
+    <p class="note" style="margin-bottom:0">Rapport de pression fixé à 10⁻³. À température égale, des gaz neuf fois plus légers vont trois fois plus vite. NERVA est moins chaud que le RS-25 (environ 2 000 K contre 3 300 K), d'où un gain de l'ordre de deux. Le modèle donne 7,8 km/s pour NERVA, l'ordre de grandeur des 8 à 9 km/s mesurés.</p>
+  </div>
+  <p>Pour gagner 10 km/s, les 8,7 tonnes de propergol par tonne utile tombent à environ 2 tonnes. Des études de la NASA ramenaient le trajet vers Mars à 100 ou 120 jours, contre sept mois. Le budget est coupé en 1972, et le programme s'arrête le 5 janvier 1973 : aucun accident, aucun échec technique, seulement les économies de l'administration Nixon au moment où les grandes missions martiennes sont abandonnées.</p>
+</section>
+
+<section id="mars">
+  <div class="kicker">4 · Départ vers Mars et rentabilité</div>
+  <h2>On n'a pas manqué de moteur, on a manqué de destination</h2>
+  <p>La chimie a suffi pour poser douze hommes sur la Lune. Pour quitter le système solaire, on s'est servi de l'élan de Jupiter. Le seul voyage qui exigeait NERVA, la mission martienne de Wernher von Braun (1969), personne ne l'a payé. Calculons ce que vaut un départ vers Mars.</p>
+  <div class="eq">
+    $$v_\infty=\sqrt{\frac{\mu_\odot}{r_1}}\left(\sqrt{\frac{2r_2}{r_1+r_2}}-1\right)\qquad \Delta v=\sqrt{v_\infty^{2}+\frac{2\mu}{r}}-\sqrt{\frac{\mu}{r}}$$
+    <p style="font-size:14px;color:var(--muted)">Transfert de Hohmann (Walter Hohmann, 1925) entre l'orbite de la Terre (r₁) et celle de Mars (r₂). v<sub>∞</sub> est la vitesse à gagner par rapport à la Terre, et Δv la poussée à donner depuis une orbite basse de rayon r pour s'échapper avec cette vitesse. μ<sub>☉</sub> et μ sont les paramètres gravitationnels du Soleil et de la Terre.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Simulation : quelle masse envoyer en orbite basse ?</h3>
+    <div class="ctl"><label for="mAlt">Altitude de départ (km)</label><input id="mAlt" type="range" min="200" max="1000" step="10" value="400"><output id="mAltv"></output></div>
+    <div class="ctl"><label for="mVe">Vitesse d'éjection (km/s)</label><input id="mVe" type="range" min="4" max="12" step="0.1" value="8.5"><output id="mVev"></output></div>
+    <div class="ctl"><label for="mPay">Masse utile partant vers Mars (t)</label><input id="mPay" type="range" min="10" max="300" step="5" value="100"><output id="mPayv"></output></div>
+    <div class="ctl"><label for="mEng">Surcoût du réacteur (t)</label><input id="mEng" type="range" min="0" max="40" step="1" value="10"><output id="mEngv"></output></div>
+    <div class="out">
+      <div><small>Δv de départ vers Mars</small><b class="big" id="mDv"></b></div>
+      <div><small>Propergol chimique (4,4 km/s)</small><b id="mChem"></b></div>
+      <div><small>Propergol nucléaire</small><b id="mNuc"></b></div>
+      <div><small>Masse à lancer en orbite : chimie / nucléaire</small><b id="mLeo"></b></div>
+    </div>
+    <p class="note">Calcul minimal : les réservoirs et les structures ne sont pas comptés, sauf le surcoût du réacteur que vous réglez. Le gain en propergol est donc un ordre de grandeur favorable à la solution nucléaire.</p>
+  </div>
+
+  <h3>Pourquoi DRACO a été arrêté</h3>
+  <p>En 2023, la NASA et la DARPA lancent DRACO, un premier essai de fusée nucléaire thermique en orbite, avec un réacteur éteint pendant le lancement. Il disparaît du budget de la NASA fin 2025. La raison est économique : avec les lanceurs réutilisables, le kilo mis en orbite est devenu si bon marché que le gain de propergol ne paie plus le coût de développement.</p>
+  <div class="panel">
+    <h3>Simulation : à partir de quel prix du kilo le nucléaire est-il rentable ?</h3>
+    <p style="margin-top:0">Valeurs d'illustration : l'économie de lancement est comparée au coût de développement du moteur nucléaire.</p>
+    <div class="ctl"><label for="eCost">Coût de lancement ($ par kg)</label><input id="eCost" type="range" min="100" max="30000" step="100" value="3000"><output id="eCostv"></output></div>
+    <div class="ctl"><label for="eRD">Développement (milliards $)</label><input id="eRD" type="range" min="0.5" max="20" step="0.5" value="5"><output id="eRDv"></output></div>
+    <div class="out">
+      <div><small>Masse économisée en orbite</small><b id="eSave"></b></div>
+      <div><small>Économie sur un lancement</small><b class="big" id="eMoney"></b></div>
+      <div><small>Missions pour amortir le développement</small><b id="eN"></b></div>
+      <div><small>Prix du kilo à partir duquel une mission suffit</small><b id="eBreak"></b></div>
+    </div>
+    <canvas id="c2c" role="img" aria-label="Économie par mission en fonction du coût de lancement"></canvas>
+    <p class="note" style="margin-bottom:0">Le même calcul de masse que ci-dessus (départ vers Mars) alimente cette simulation. Quand le kilo coûte quelques milliers de dollars, il faut beaucoup de missions pour amortir le moteur, et la chimie gagne par défaut.</p>
+  </div>
+</section>
+
+<section id="animations">
+  <div class="kicker">5 · Animations</div>
+  <h2>Voir la fission, Orion, NERVA, la fusion du Soleil et le voyage vers Mars</h2>
+  <p>Cinq scènes animées. Chacune peut être arrêtée, avancée image par image, accélérée ou ralentie, agrandie à la molette ou avec les boutons de zoom, et déplacée à la souris ou au doigt.</p>
+  <div id="anim"></div>
+</section>
+
+<section id="histoire">
+  <div class="kicker">6 · Repères historiques</div>
+  <h2>Qui a trouvé quoi</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Date</th><th>Scientifique</th><th>Contribution</th><th>Dans cette page</th></tr></thead>
+    <tbody>
+      <tr><td>1839</td><td>Adhémar Barré de Saint-Venant, Pierre-Laurent Wantzel</td><td>Vitesse d'écoulement d'un gaz</td><td>Vitesse d'éjection</td></tr>
+      <tr><td>1897 à 1903</td><td>Konstantin Tsiolkovski</td><td>Équation de la fusée</td><td>Orion, mission martienne</td></tr>
+      <tr><td>1905</td><td>Albert Einstein</td><td>Équivalence de la masse et de l'énergie</td><td>Énergie du noyau</td></tr>
+      <tr><td>1911</td><td>Ernest Rutherford</td><td>Découverte du noyau atomique</td><td>Énergie du noyau</td></tr>
+      <tr><td>1925</td><td>Walter Hohmann</td><td>Transfert à énergie minimale entre deux orbites</td><td>Départ vers Mars</td></tr>
+      <tr><td>1938 à 1939</td><td>Otto Hahn, Fritz Strassmann, Lise Meitner, Otto Frisch</td><td>Découverte et explication de la fission, estimation de ses 200 MeV</td><td>Énergie du noyau</td></tr>
+      <tr><td>1939</td><td>Hans Bethe</td><td>La fusion nucléaire alimente les étoiles</td><td>Énergie du noyau</td></tr>
+      <tr><td>1942</td><td>Enrico Fermi</td><td>Première réaction en chaîne contrôlée</td><td>NERVA</td></tr>
+      <tr><td>1955</td><td>Stanislaw Ulam, Cornelius Everett</td><td>Propulsion par explosions nucléaires extérieures</td><td>Orion</td></tr>
+      <tr><td>1957 à 1965</td><td>Ted Taylor, Freeman Dyson</td><td>Projet Orion</td><td>Orion</td></tr>
+      <tr><td>1955 à 1973</td><td>Laboratoire de Los Alamos, NASA</td><td>Programmes Rover et NERVA</td><td>NERVA</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="controle">
+  <div class="kicker">7 · Contrôle</div>
+  <h2>Contrôle des ordres de grandeur</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Valeur</th><th>Calcul</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Chimie : fraction de masse convertie</td><td>13,3 MJ/kg ÷ c² = 1,5×10<sup>−10</sup></td><td class="ok">confirmé</td></tr>
+      <tr><td>Fission de l'uranium 235 : 0,09 %</td><td>200 MeV ÷ (235 u × 931,5 MeV/u) = 0,091 %</td><td class="ok">confirmé</td></tr>
+      <tr><td>Fission contre chimie : environ 6 millions</td><td>9,1×10<sup>−4</sup> ÷ 1,5×10<sup>−10</sup> = 6,2×10<sup>6</sup></td><td class="ok">confirmé</td></tr>
+      <tr><td>Fusion deutérium et hélium 3 : environ 0,4 %</td><td>0,0197 u ÷ 5,030 u = 0,392 %</td><td class="ok">confirmé</td></tr>
+      <tr><td>Cube d'uranium 235 de 1,5 cm : 64 g, 123 t de kérosène</td><td>64,3 g, 123 t de kérosène</td><td class="ok">confirmé</td></tr>
+      <tr><td>Fragments de fission : environ 10 000 km/s, 3 % de c</td><td>9 600 km/s (lourd) et 14 300 km/s (léger)</td><td class="ok">confirmé</td></tr>
+      <tr><td>Orion : moins d'une tonne de propergol par tonne utile</td><td>0,76 t à 18 km/s et 0,25 t à 44 km/s</td><td class="ok">confirmé</td></tr>
+      <tr><td>NERVA : de 8,7 t à environ 2 t par tonne utile</td><td>e<sup>10/8,5</sup> − 1 = 2,24 t</td><td class="ok">confirmé</td></tr>
+      <tr><td>Hydrogène contre vapeur d'eau : un gaz neuf fois plus léger</td><td>√(18/2,016) = 3,0 fois plus vite à température égale</td><td class="ok">confirmé</td></tr>
+      <tr><td>Δv de départ vers Mars depuis 400 km</td><td>3,57 km/s</td><td class="ok">calculé</td></tr>
+    </tbody>
+  </table></div>
+  <footer>
+    Méthode : relation masse-énergie, vitesse d'éjection d'une tuyère idéale, équation de Tsiolkovski, transfert de Hohmann et intégration numérique. Données de masses atomiques arrondies à partir des tables publiques. Les paramètres des simulations d'Orion et d'économie sont des valeurs de démonstration. Calculs vérifiés en décembre 2026.
+  </footer>
+</section>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+
+const g0=9.80665, LN10=Math.LN10;
+const $=s=>document.querySelector(s);
+const nf=(x,d=2)=>Number(x).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const val=id=>parseFloat($('#'+id).value);
+
+/* ---------- Dessin de courbes ---------- */
+function chart(cv,o){
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(!W||!H) return;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  c.font='12px '+css('--mono');const lw=Math.max(0,...o.yt.map(y=>c.measureText(o.yf?o.yf(y):String(y)).width));const m={l:Math.max(54,Math.ceil(lw)+30),r:14,t:12,b:36},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const lg=Math.log10;
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*pw;
+  const Y=y=>o.ylog?m.t+ph-(lg(y)-lg(o.y0))/(lg(o.y1)-lg(o.y0))*ph:m.t+ph-(y-o.y0)/(o.y1-o.y0)*ph;
+  const grid=css('--grid'),ink=css('--muted');
+  c.font='12px '+css('--mono');c.lineWidth=1;
+  c.fillStyle=ink;c.textAlign='right';c.textBaseline='middle';
+  for(const y of o.yt){const py=Y(y);c.strokeStyle=grid;c.beginPath();c.moveTo(m.l,py);c.lineTo(m.l+pw,py);c.stroke();c.fillText(o.yf?o.yf(y):y,m.l-7,py);}
+  c.textAlign='center';c.textBaseline='top';
+  for(const x of o.xt){const px=X(x);c.strokeStyle=grid;c.beginPath();c.moveTo(px,m.t);c.lineTo(px,m.t+ph);c.stroke();c.fillText(o.xf?o.xf(x):x,px,m.t+ph+7);}
+  c.fillStyle=ink;c.textAlign='center';c.fillText(o.xl||'',m.l+pw/2,H-14);
+  c.save();c.translate(13,m.t+ph/2);c.rotate(-Math.PI/2);c.textBaseline='top';c.fillText(o.yl||'',0,-4);c.restore();
+  c.save();c.beginPath();c.rect(m.l,m.t,pw,ph);c.clip();
+  for(const h of (o.hlines||[])){const py=Y(h.y);c.strokeStyle=css(h.color);c.setLineDash([6,4]);c.lineWidth=1.5;c.beginPath();c.moveTo(m.l,py);c.lineTo(m.l+pw,py);c.stroke();c.setLineDash([]);
+    c.fillStyle=css(h.color);c.textAlign='left';c.textBaseline='bottom';c.fillText(h.label,m.l+6,py-3);}
+  for(const v of (o.vlines||[])){const px=X(v.x);c.strokeStyle=css('--line');c.setLineDash([3,4]);c.beginPath();c.moveTo(px,m.t);c.lineTo(px,m.t+ph);c.stroke();c.setLineDash([]);
+    c.fillStyle=ink;c.textAlign='left';c.textBaseline='top';c.fillText(v.label,px+4,m.t+3);}
+  for(const s of o.series){c.strokeStyle=css(s.color);c.lineWidth=2.2;c.beginPath();let st=false;
+    for(const p of s.pts){if(!isFinite(p[1])||(o.ylog&&p[1]<=0)){st=false;continue;}const px=X(p[0]),py=Y(p[1]);if(!st){c.moveTo(px,py);st=true;}else c.lineTo(px,py);}c.stroke();}
+  c.restore();
+  for(const k of (o.dots||[])){const px=X(k.x),py=Y(Math.min(Math.max(k.y,o.y0),o.y1));c.fillStyle=css('--surface');c.strokeStyle=css(k.color||'--ink');c.lineWidth=2.5;c.beginPath();c.arc(px,py,5.5,0,7);c.fill();c.stroke();}
+  c.strokeStyle=css('--line');c.lineWidth=1;c.strokeRect(m.l,m.t,pw,ph);
+}
+
+
+const C=299792458, MeV=1.602176634e-13, U=1.66053907e-27;
+function ticks(max,n=5){const raw=max/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p,s=m<=1?1:m<=2?2:m<=5?5:10,st=s*p,a=[];for(let v=0;v<=max+1e-9;v+=st)a.push(+v.toFixed(10));return a;}
+function sci(x){const e=Math.floor(Math.log10(x)),m=x/Math.pow(10,e);return nf(m,1)+'×10<sup>'+e+'</sup>';}
+
+/* ---- 1. Noyau ---- */
+const RX=[['Chimie : hydrogène + oxygène',13.333e6/(C*C)],['Fission de l’uranium 235',200/(235.0439*931.494)],['Fusion deutérium + tritium',(5.030151-4.002603-1.008665)/5.030151],['Fusion deutérium + hélium 3',(5.030151-5.010428)/5.030151]];
+(function(){
+  const chemE=RX[0][1]*C*C;
+  $('#nbars').innerHTML=RX.map((r,i)=>{const E=r[1]*C*C,w=Math.max(2,(Math.log10(E)-6)/9*100);return `<div class="bar${i===0?' mix':''}"><label>${r[0]}</label><i style="width:${w.toFixed(1)}%"></i><span class="v">10<sup>${Math.round(Math.log10(E)*10)/10}</sup></span></div>`;}).join('');
+  $('#ntab tbody').innerHTML=RX.map(r=>{const E=r[1]*C*C;return `<tr><td>${r[0]}</td><td class="r">${r[1]<0.001?sci(r[1]):nf(r[1]*100,2)+' %'}</td><td class="r">${sci(E)} J</td><td class="r">${r[1]*C*C/chemE<1.5?'référence':'× '+sci(E/chemE)}</td></tr>`;}).join('');
+})();
+function calcCube(){
+  const s=val('cSide');$('#cSidev').textContent=nf(s,1)+' cm';
+  const m=Math.pow(s,3)*19.05/1000,E=m*RX[1][1]*C*C;
+  $('#cMass').textContent=m>=1?nf(m,2)+' kg':nf(m*1000,0)+' g';
+  $('#cE').innerHTML=sci(E)+' J';
+  $('#cKero').textContent=nf(E/43e6/1000,0)+' t';
+  $('#cTnt').textContent=nf(E/4.184e9,0)+' t';
+}
+$('#cSide').addEventListener('input',calcCube);
+
+/* ---- 2. Orion ---- */
+function orionState(){return {M:val('oM')*1000,ve:val('oVe')*1000,mb:val('oMb'),rate:val('oRate'),dv:val('oDv')*1000};}
+function calcOrion(){
+  const o=orionState();
+  $('#oMv').textContent=nf(val('oM'),0)+' t';$('#oVev').textContent=nf(val('oVe'),0)+' km/s';$('#oMbv').textContent=nf(o.mb,0)+' kg';$('#oRatev').textContent=nf(o.rate,1)+' /s';$('#oDvv').textContent=nf(val('oDv'),1)+' km/s';
+  const frac=1-Math.exp(-o.dv/o.ve),prop=frac*o.M,N=Math.round(prop/o.mb),T=o.rate*o.mb*o.ve,twr=T/(o.M*g0);
+  $('#oN').textContent=nf(N,0);$('#oMass').textContent=nf(prop/1000,0)+' t ('+nf(frac*100,0)+' %)';
+  $('#oTime').textContent=nf(N/o.rate/60,1)+' min';$('#oTwr').textContent=nf(twr);
+  const pts=[[0,0]];let v=0,M=o.M;const step=Math.max(1,Math.floor(N/300));
+  for(let k=1;k<=N;k++){v+=o.mb*o.ve/M;M-=o.mb;if(k%step===0||k===N)pts.push([k/o.rate,v/1000]);}
+  const tmax=Math.max(10,N/o.rate),xt=ticks(tmax,5),yt=ticks(Math.max(1,v/1000)*1.05,5);
+  chart($('#c2a'),{x0:0,x1:tmax,y0:0,y1:Math.max(1,v/1000)*1.05,xt,yt,xl:'temps (s)',yl:'vitesse gagnée (km/s)',series:[{pts,color:'--accent'}]});
+  calcPress();
+}
+function calcPress(){
+  const o=orionState(),D=val('oD'),tau=val('oTau')/1000;
+  $('#oDv2').textContent=nf(D,0)+' m';$('#oTauv').textContent=nf(val('oTau'),1)+' ms';
+  const I=o.mb*o.ve,A=Math.PI*D*D/4,p=I/(A*tau);
+  $('#pI').textContent=nf(I/1e6,1)+' MN·s';$('#pDv').textContent=nf(I/o.M,1)+' m/s';$('#pP').textContent=nf(p/1e6,1)+' MPa';
+  const pts=[];for(let d=5;d<=60.01;d+=1)pts.push([d,I/(Math.PI*d*d/4*tau)/1e6]);
+  chart($('#c2b'),{x0:5,x1:60,y0:1,y1:1000,ylog:true,xt:[10,20,30,40,50,60],yt:[1,10,100,1000],yf:v=>String(v),xl:'diamètre de la plaque (m)',yl:'pression moyenne (MPa)',
+    series:[{pts,color:'--flame'}],hlines:[{y:250,color:'--muted',label:'acier de construction : environ 250 MPa'}],dots:[{x:D,y:p/1e6,color:'--flame'}]});
+}
+['oM','oVe','oMb','oRate','oDv'].forEach(i=>$('#'+i).addEventListener('input',calcOrion));
+['oD','oTau'].forEach(i=>$('#'+i).addEventListener('input',calcPress));
+
+/* ---- 3. NERVA ---- */
+(function(){
+  const F=[['Fragment léger (masse 95 u)',100,95],['Fragment lourd (masse 140 u)',67,140]];
+  $('#ftab tbody').innerHTML=F.map(f=>{const v=Math.sqrt(2*f[1]*MeV/(f[2]*U));return `<tr><td>${f[0]}</td><td class="r">${f[1]} MeV</td><td class="r">${f[2]} u</td><td class="r">${nf(v/1000,0)} km/s</td><td class="r">${nf(v/C*100,1)} %</td><td class="r">${sci(v/g0)} s</td></tr>`;}).join('');
+})();
+const NP={rs25:{T:3400,M:13.5,G:1.2},nerva:{T:2270,M:2.0,G:1.35},steam:{T:2000,M:18,G:1.25}};
+function calcNerva(){
+  const T=val('nT'),M=val('nM')/1000,G=val('nG');
+  $('#nTv').textContent=nf(T,0)+' K';$('#nMv').textContent=nf(val('nM'),1);$('#nGv').textContent=nf(G);
+  const ve=Math.sqrt(2*G/(G-1)*8.314*T/M*(1-Math.pow(1e-3,(G-1)/G)));
+  $('#nVe').textContent=nf(ve/1000)+' km/s';$('#nIsp').textContent=nf(ve/g0,0)+' s';
+  $('#nProp').textContent=nf(Math.exp(10000/ve)-1)+' t';
+}
+['nT','nM','nG'].forEach(i=>$('#'+i).addEventListener('input',calcNerva));
+document.querySelectorAll('#npresets button').forEach(b=>b.addEventListener('click',()=>{const p=NP[b.dataset.p];$('#nT').value=p.T;$('#nM').value=p.M;$('#nG').value=p.G;calcNerva();}));
+
+/* ---- 4. Mars et économie ---- */
+const MUS=1.32712440018e20,MUE=3.986004418e14,AU=1.495978707e11,RE=6371e3;
+const vinf=Math.sqrt(MUS/AU)*(Math.sqrt(2*1.523679/(1+1.523679))-1);
+let marsRes=null;
+function calcMars(){
+  const h=val('mAlt')*1000,ve=val('mVe')*1000,pay=val('mPay'),eng=val('mEng');
+  $('#mAltv').textContent=nf(h/1000,0)+' km';$('#mVev').textContent=nf(ve/1000,1)+' km/s';$('#mPayv').textContent=nf(pay,0)+' t';$('#mEngv').textContent=nf(eng,0)+' t';
+  const r=RE+h,dv=Math.sqrt(vinf*vinf+2*MUE/r)-Math.sqrt(MUE/r);
+  const pc=Math.exp(dv/4400)-1,pn=Math.exp(dv/ve)-1;
+  const mc=pay*(1+pc),mn=(pay+eng)*(1+pn);
+  marsRes={dv,mc,mn};
+  $('#mDv').textContent=nf(dv/1000)+' km/s';$('#mChem').textContent=nf(pay*pc,0)+' t';$('#mNuc').textContent=nf((pay+eng)*pn,0)+' t';
+  $('#mLeo').textContent=nf(mc,0)+' / '+nf(mn,0)+' t';
+  calcEco();
+}
+function calcEco(){
+  if(!marsRes)return;
+  const cost=val('eCost'),rd=val('eRD'),save=marsRes.mc-marsRes.mn;
+  $('#eCostv').textContent=nf(cost,0)+' $';$('#eRDv').textContent=nf(rd,1)+' Md$';
+  const money=save*1000*cost/1e9;
+  $('#eSave').textContent=nf(save,0)+' t';
+  if(save<=0){$('#eMoney').textContent='aucune';$('#eN').textContent='jamais';$('#eBreak').textContent='sans objet';}
+  else{$('#eMoney').textContent=nf(money,2)+' Md$';$('#eN').textContent=money>0?nf(rd/money,1):'jamais';$('#eBreak').textContent=nf(rd*1e9/(save*1000),0)+' $/kg';}
+  const pts=[];for(let c=100;c<=30000;c+=300)pts.push([c,Math.max(0,save)*1000*c/1e9]);
+  const ymax=Math.max(rd*1.2,pts[pts.length-1][1]*1.05,0.5);
+  chart($('#c2c'),{x0:100,x1:30000,y0:0,y1:ymax,xt:[0,5000,10000,15000,20000,25000,30000].filter(x=>x>=100),yt:ticks(ymax,5),xf:x=>x/1000+' k',xl:'coût de lancement ($ par kg)',yl:'économie par mission (Md$)',
+    series:[{pts,color:'--accent'}],hlines:[{y:rd,color:'--flame',label:'coût de développement'}],dots:[{x:cost,y:money,color:'--accent'}]});
+}
+['mAlt','mVe','mPay','mEng'].forEach(i=>$('#'+i).addEventListener('input',calcMars));
+['eCost','eRD'].forEach(i=>$('#'+i).addEventListener('input',calcEco));
+
+let animObj=null;function redraw(){calcOrion();calcMars();if(animObj)animObj.redraw();}
+calcCube();calcNerva();redraw();
+
+
+/* ================= Moteur d'animation SVG =================
+   Chaque scène est une fonction pure du temps t : on peut donc l'arrêter, avancer ou reculer image par image,
+   accélérer, ralentir et aller à un instant précis sans dérive. */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,a,p){const e=document.createElementNS(NS,tag);if(a)for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,u)=>a+(b-a)*u,sst=u=>{u=clamp(u,0,1);return u*u*(3-2*u);},mod=(a,n)=>((a%n)+n)%n;
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function mix(c1,c2,u){u=clamp(u,0,1);const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16);const r=Math.round(lerp(a>>16,b>>16,u)),g=Math.round(lerp((a>>8)&255,(b>>8)&255,u)),bl=Math.round(lerp(a&255,b&255,u));return '#'+((1<<24)+(r<<16)+(g<<8)+bl).toString(16).slice(1);}
+function txt(p,x,y,s,o){o=o||{};const e=el('text',{x,y,'font-size':o.size||9,fill:o.fill||'#cfd8e6','text-anchor':o.anchor||'start','font-family':'IBM Plex Sans, system-ui, sans-serif','font-weight':o.weight||400},p);e.textContent=s;if(o.op)e.setAttribute('opacity',o.op);return e;}
+function arrow(p,x1,y1,x2,y2,col,w){const g=el('g',{},p);el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||2},g);const a=Math.atan2(y2-y1,x2-x1),s=7;el('polygon',{points:`${x2},${y2} ${x2-s*Math.cos(a-0.4)},${y2-s*Math.sin(a-0.4)} ${x2-s*Math.cos(a+0.4)},${y2-s*Math.sin(a+0.4)}`,fill:col},g);return g;}
+function starfield(p,n,seed,x0,y0,w,h){const r=rng(seed||3),g=el('g',{},p);for(let i=0;i<n;i++)el('circle',{cx:x0+r()*w,cy:y0+r()*h,r:0.3+r()*0.9,fill:'#e5ebf4',opacity:0.25+r()*0.6},g);return g;}
+/* Flux de particules dont la vitesse dépend de la position (conservation du débit) */
+function stream(g,o){
+  const xs=[],ts=[];let T=0;const step=2;
+  for(let x=o.x0;x<=o.x1;x+=step){xs.push(x);ts.push(T);T+=step/o.v(x);}
+  const rand=rng(o.seed||7),P=[];
+  for(let i=0;i<o.N;i++)P.push({i,lat:rand()*2-1,off:i/o.N*T,c:el('circle',{r:o.r?o.r(i):2},g)});
+  function xAt(tau){let lo=0,hi=ts.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(ts[m]<=tau)lo=m;else hi=m;}const u=(tau-ts[lo])/((ts[hi]-ts[lo])||1);return xs[lo]+(xs[hi]-xs[lo])*u;}
+  return {T,update(t){for(const p of P){const x=xAt(mod(t*(o.flow||1)+p.off,T));p.c.setAttribute('cx',x.toFixed(1));p.c.setAttribute('cy',o.pos(x,p.i,p.lat).toFixed(1));p.c.setAttribute('fill',o.col(x,p.i));p.c.setAttribute('opacity',(o.op?o.op(x):1).toFixed(2));if(o.rad)p.c.setAttribute('r',o.rad(x,p.i).toFixed(1));}}};
+}
+
+
+/* ===== Images partagées : planètes, soleil, introduction « fusée puis zoom » ===== */
+let _gid=0;
+function sphere(p,cx,cy,r,c1,c2,o){o=o||{};const id='sph'+(++_gid),d=el('defs',{},p),g=el('radialGradient',{id,cx:'35%',cy:'35%',r:'75%'},d);el('stop',{offset:'0%','stop-color':c1},g);el('stop',{offset:'100%','stop-color':c2},g);
+  const gr=el('g',{},p);if(o.glow)el('circle',{cx,cy,r:r*1.14,fill:o.glow,opacity:0.22},gr);
+  const c=el('circle',{cx,cy,r,fill:'url(#'+id+')'},gr);
+  if(o.bands){const cid='clp'+id,cp=el('clipPath',{id:cid},d);el('circle',{cx,cy,r},cp);const bg=el('g',{'clip-path':'url(#'+cid+')'},gr);o.bands.forEach((b,i)=>el('rect',{x:cx-r,y:cy+b[0]*r,width:2*r,height:b[1]*r,fill:b[2],opacity:0.55},bg));}
+  if(o.clouds){o.clouds.forEach(b=>el('ellipse',{cx:cx+b[0]*r,cy:cy+b[1]*r,rx:b[2]*r,ry:b[3]*r,fill:'#fff',opacity:0.35},gr));}
+  return gr;}
+const earthImg=(p,x,y,r)=>sphere(p,x,y,r,'#8cc4ff','#173f84',{glow:'#7fb8ff',clouds:[[-0.3,-0.2,0.35,0.08],[0.25,0.15,0.4,0.07],[-0.1,0.45,0.3,0.06],[0.3,-0.5,0.25,0.05]]});
+const marsImg=(p,x,y,r)=>sphere(p,x,y,r,'#f4955f','#9a3a1a',{glow:'#ff9a62'});
+const jupiterImg=(p,x,y,r)=>sphere(p,x,y,r,'#f0d3a8','#9a6a3a',{glow:'#e8c9a0',bands:[[-0.55,0.12,'#b07a46'],[-0.25,0.14,'#c99c68'],[0.05,0.12,'#a8703c'],[0.35,0.16,'#d5aa78'],[0.65,0.1,'#a8703c']]});
+const moonImg=(p,x,y,r)=>sphere(p,x,y,r,'#e8eaee','#7d828c');
+function sunImg(p,x,y,r){const id='sun'+(++_gid),d=el('defs',{},p),g=el('radialGradient',{id},d);el('stop',{offset:'0%','stop-color':'#fffbe0'},g);el('stop',{offset:'55%','stop-color':'#ffd166'},g);el('stop',{offset:'80%','stop-color':'#ff9a42'},g);el('stop',{offset:'100%','stop-color':'#ff7a2a'},g);
+  const gr=el('g',{},p);const gl=el('radialGradient',{id:id+'g'},d);el('stop',{offset:'60%','stop-color':'#ffb347','stop-opacity':0.5},gl);el('stop',{offset:'100%','stop-color':'#ff9a62','stop-opacity':0},gl);
+  el('circle',{cx:x,cy:y,r:r*1.6,fill:'url(#'+id+'g)'},gr);el('circle',{cx:x,cy:y,r,fill:'url(#'+id+')'},gr);return gr;}
+function withIntro(sc,o){
+  const orig=sc.build,od=sc.duration;
+  sc.duration=(od||o.loop||20)+o.T;
+  sc.build=function(W){
+    const w=el('g',{},W),intro=el('g',{},W),G=el('g',{},intro);
+    const labs=o.draw(G)||[];const inst=orig.call(sc,w);const end=o.end||[400,225];
+    return {update(t,k){
+      const u=sst((t-o.hold)/(o.T-1-o.hold)),s=1+u*(o.zoom-1),tg=o.target,cx=lerp(tg[0],end[0],u),cy=lerp(tg[1],end[1],u);
+      G.setAttribute('transform',`translate(${cx.toFixed(2)} ${cy.toFixed(2)}) scale(${s.toFixed(3)}) translate(${-tg[0]} ${-tg[1]})`);
+      labs.forEach(l=>l.setAttribute('opacity',(1-sst((t-o.hold+0.5)/1.2)).toFixed(2)));
+      intro.setAttribute('opacity',(1-sst((t-(o.T-1.4))/1.2)).toFixed(2));w.setAttribute('opacity',sst((t-(o.T-1))/1.2).toFixed(2));
+      inst.update(Math.max(0,t-o.T),k);},
+     info(t){return t<o.T-0.5?o.info(t):inst.info(Math.max(0,t-o.T));}};};
+  return sc;}
+
+function mountAnim(root,scenes){
+  const SPEEDS=[0.1,0.25,0.5,1,2,4,10,30];
+  const ENDS={moteur:'Moteur en régime : la fusée est prête à décoller.',ascension:'Mise en orbite atteinte : fin de l’ascension.',systeme:'Capture réussie : la fusée est en orbite autour de Mars.',galaxie:'Arrivée près de Proxima du Centaure : le voyage est terminé.',
+    fission:'Réaction terminée : tous les noyaux ont fissionné.',orion:'Fin de la séquence d’impulsions : le vaisseau a pris sa vitesse.',nerva:'Poussée établie : la fusée nucléaire est en croisière.',fusion:'Chaîne terminée : l’hélium est formé et l’énergie est libérée.',voyage:'Capture réussie : le vaisseau est en orbite autour de Mars.',
+    ion:'Poussée continue établie : le vaisseau accélère sans interruption.',vaisseau:'Fin : réacteur, convertisseur et radiateurs sont en régime permanent.',spirale:'Arrivée : le vaisseau a atteint Mars.',lumiere:'Fin : plus on s’éloigne du Soleil, plus la même lumière se dilue (÷ d²).'};
+  root.innerHTML=`<div class="anim-tabs" role="tablist" aria-label="Scènes"></div>
+  <div class="anim-stage"><svg class="anim-svg" viewBox="0 0 800 450" tabindex="0" role="img" aria-label="Animation interactive"><rect width="800" height="450" fill="#070b14"/><g class="vp"></g></svg><div class="anim-end" hidden></div></div>
+  <div class="anim-hud" aria-live="off"></div>
+  <div class="anim-bar">
+    <div class="anim-row"><button type="button" class="main" data-a="play">⏸ Pause</button><button type="button" data-a="prev" aria-label="Image précédente">◀ Image</button><button type="button" data-a="next" aria-label="Image suivante">Image ▶</button><button type="button" data-a="restart">↺ Début</button>
+      <span class="grp"><label for="anSpeed">Vitesse</label><input id="anSpeed" type="range" min="0" max="7" step="1" value="3"><output id="anSpeedV">×1</output></span></div>
+    <div class="anim-row"><span class="grp"><label for="anZoom">Zoom</label><button type="button" data-a="zout" aria-label="Zoom arrière">−</button><input id="anZoom" type="range" min="0" max="100" step="1" value="30"><button type="button" data-a="zin" aria-label="Zoom avant">+</button><output id="anZoomV">×1</output><button type="button" data-a="zreset">Recentrer</button></span>
+      <span class="grp scrubgrp" style="flex:1 1 260px"><label for="anScrub">Instant</label><input id="anScrub" class="scrub" type="range" min="0" max="1" step="0.01" value="0"><output id="anTime" style="min-width:64px"></output></span></div>
+  </div>
+  <p class="anim-hint">Glissez pour déplacer l'image. Cliquez dessus, puis molette ou touches + et − pour zoomer, espace pour lancer ou arrêter, flèches gauche et droite pour avancer ou reculer image par image.</p>
+  <p class="anim-desc"></p>`;
+  const $a=s=>root.querySelector(s);
+  const endB=$a('.anim-end'),tabs=$a('.anim-tabs'),svg=$a('.anim-svg'),vp=$a('.vp'),hud=$a('.anim-hud'),desc=$a('.anim-desc');
+  const bPlay=$a('[data-a=play]'),spd=$a('#anSpeed'),spdV=$a('#anSpeedV'),zm=$a('#anZoom'),zmV=$a('#anZoomV'),scr=$a('#anScrub'),tm=$a('#anTime');
+  let autoCam=false,sc=null,inst=null,cur=-1,t=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,sIdx=3,k=1,tx=0,ty=0,lastTs=0,raf=0,visible=true;
+  const zmin=()=>(sc&&sc.zoomMin)||0.3;
+  const zmax=()=>(sc&&sc.zoomMax)||30;
+  const k2s=kk=>100*Math.log(kk/zmin())/Math.log(zmax()/zmin()),s2k=s=>zmin()*Math.pow(zmax()/zmin(),s/100);
+  scenes.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected','false');b.textContent=s.name;b.addEventListener('click',()=>select(i));tabs.appendChild(b);});
+  function setView(v){k=v.k;tx=400-k*v.cx;ty=225-k*v.cy;}
+  function apply(){vp.setAttribute('transform',`translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k.toFixed(4)})`);zm.value=k2s(k);zmV.textContent='×'+(k<10?k.toFixed(1):k.toFixed(0)).replace('.',',');}
+  function zoomAt(f,cx,cy){autoCam=false;const nk=clamp(k*f,zmin(),zmax());f=nk/k;tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;k=nk;apply();draw();}
+  function select(i){
+    cur=i;sc=scenes[i];vp.innerHTML='';setPlaying(true);inst=sc.build(vp);t=0;if(!(sc.duration>0)&&inst&&inst.duration>0)sc.duration=inst.duration;
+    sIdx=sc.speed!=null?sc.speed:3;spd.value=sIdx;spdV.textContent='×'+SPEEDS[sIdx];
+    autoCam=!!(inst&&inst.camera);setView(sc.view||{k:1,cx:400,cy:225});
+    [...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i?'true':'false'));
+    desc.textContent=sc.desc||'';
+    const hasD=sc.duration&&isFinite(sc.duration);scr.parentNode.style.visibility=hasD?'visible':'hidden';if(hasD){scr.max=sc.duration;}
+    svg.setAttribute('aria-label','Animation : '+sc.name);
+    apply();draw();
+  }
+  function fmt(x){return x.toFixed(1).replace('.',',')+' s';}
+  function draw(){
+    if(!inst)return;
+    if(autoCam&&inst.camera){setView(inst.camera(t));apply();}
+    inst.update(t,k);
+    hud.textContent=inst.info?inst.info(t):'';
+    const atEnd=!!(sc.duration&&isFinite(sc.duration)&&t>=sc.duration-1e-6);
+    endB.hidden=!atEnd;if(atEnd)endB.textContent='■ '+(sc.end||(inst&&inst.end)||ENDS[sc.id]||'Fin de la séquence')+'  ·  ↺ Début pour rejouer';
+    if(sc.duration&&isFinite(sc.duration)){scr.value=t;tm.textContent=fmt(t)+' / '+fmt(sc.duration);}
+    else{tm.textContent=fmt(t);}
+  }
+  function frame(ts){
+    raf=requestAnimationFrame(frame);
+    const dt=Math.min(0.1,(ts-lastTs)/1000||0);lastTs=ts;
+    if(playing&&inst){t+=dt*SPEEDS[sIdx];if(sc.duration&&isFinite(sc.duration)&&t>=sc.duration){t=sc.duration;setPlaying(false);}draw();}
+  }
+  function setPlaying(p){playing=p;bPlay.textContent=p?'⏸ Pause':'▶ Lecture';}
+  function step(dir){setPlaying(false);const d=sc.step||0.05;t+=dir*d;t=Math.max(0,t);if(sc.duration&&isFinite(sc.duration))t=Math.min(t,sc.duration);draw();}
+  root.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='play'){if(!playing&&sc.duration&&t>=sc.duration-1e-6)t=0;setPlaying(!playing);}
+    else if(a==='prev')step(-1);else if(a==='next')step(1);
+    else if(a==='restart'){t=0;draw();}
+    else if(a==='zin')zoomAt(1.4,400,225);else if(a==='zout')zoomAt(1/1.4,400,225);
+    else if(a==='zreset'){autoCam=!!(inst&&inst.camera);setView(sc.view||{k:1,cx:400,cy:225});apply();draw();}});
+  spd.addEventListener('input',()=>{sIdx=+spd.value;spdV.textContent='×'+SPEEDS[sIdx];});
+  zm.addEventListener('input',()=>{const nk=s2k(+zm.value);zoomAt(nk/k,400,225);});
+  scr.addEventListener('input',()=>{t=+scr.value;draw();});
+  function pt(e){const r=svg.getBoundingClientRect();return [(e.clientX-r.left)/r.width*800,(e.clientY-r.top)/r.height*450];}
+  let drag=null;
+  svg.addEventListener('pointerdown',e=>{svg.focus({preventScroll:true});svg.setPointerCapture(e.pointerId);const p=pt(e);autoCam=false;drag={x:p[0],y:p[1],tx,ty};});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);tx=drag.tx+p[0]-drag.x;ty=drag.ty+p[1]-drag.y;apply();});
+  svg.addEventListener('pointerup',()=>{drag=null;});svg.addEventListener('pointercancel',()=>{drag=null;});
+  svg.addEventListener('wheel',e=>{if(document.activeElement!==svg)return;e.preventDefault();const p=pt(e);zoomAt(Math.exp(-e.deltaY*0.0015),p[0],p[1]);},{passive:false});
+  svg.addEventListener('keydown',e=>{
+    if(e.key===' '){e.preventDefault();if(!playing&&sc.duration&&t>=sc.duration-1e-6)t=0;setPlaying(!playing);}
+    else if(e.key==='ArrowRight'){e.preventDefault();step(1);}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1);}
+    else if(e.key==='+'||e.key==='='){zoomAt(1.4,400,225);}else if(e.key==='-'){zoomAt(1/1.4,400,225);}
+    else if(e.key==='0'){autoCam=!!(inst&&inst.camera);setView(sc.view||{k:1,cx:400,cy:225});apply();draw();}});
+  if('IntersectionObserver' in window){new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible&&!raf){lastTs=performance.now();raf=requestAnimationFrame(frame);}else if(!visible){cancelAnimationFrame(raf);raf=0;}}).observe(root);}
+  setPlaying(playing);
+  const first=scenes.findIndex(s=>!s.hidden);select(first<0?0:first);
+  lastTs=performance.now();raf=requestAnimationFrame(frame);
+  return {refresh(id){if(sc&&sc.id===id){const tt=t,pl=playing,sv={k,tx,ty,si:sIdx};select(cur);setPlaying(pl);k=sv.k;tx=sv.tx;ty=sv.ty;sIdx=sv.si;spd.value=sIdx;spdV.textContent='×'+SPEEDS[sIdx];t=tt;apply();draw();}},redraw(){if(inst)draw();}};
+}
+
+/* ================= Scènes partie 2 ================= */
+const SC2=[];
+const keyPos=(K,t)=>{if(t<K[0][0])return null;for(let i=0;i<K.length-1;i++){if(t<=K[i+1][0]){const u=sst((t-K[i][0])/((K[i+1][0]-K[i][0])||1));return [lerp(K[i][1],K[i+1][1],u),lerp(K[i][2],K[i+1][2],u)];}}const L=K[K.length-1];return [L[1],L[2]];};
+/* --- 1. Réaction en chaîne --- */
+SC2.push({id:'fission',name:'Fission en chaîne',speed:3,zoomMax:25,step:0.05,
+desc:'Un neutron lent frappe un noyau d’uranium 235 (Hahn et Strassmann, 1938 ; interprétation par Meitner et Frisch). Le noyau se scinde en deux fragments qui s’éloignent à grande vitesse et libère 2 à 3 neutrons, qui vont frapper d’autres noyaux : c’est la réaction en chaîne (Fermi, 1942). Chaque fission libère environ 200 MeV.',
+build(w){
+  const r=rng(5),N=[];
+  for(let row=0;row<7;row++)for(let c=0;c<12;c++){N.push({x:170+c*38+(row%2)*19+(r()-0.5)*10,y:70+row*50+(r()-0.5)*10,f:Infinity,done:false});}
+  const V=95;let first=N.reduce((b,n,i)=>Math.hypot(n.x-60,n.y-225)<Math.hypot(N[b].x-60,N[b].y-225)?i:b,0);
+  const nn=[];const queue=[];N[first].f=Math.hypot(N[first].x-60,N[first].y-225)/V;nn.push({x0:60,y0:225,t0:0,x1:N[first].x,y1:N[first].y,t1:N[first].f,ends:true});queue.push(first);
+  while(queue.length){const i=queue.shift(),a=N[i];
+    const cand=N.map((n,j)=>({j,d:Math.hypot(n.x-a.x,n.y-a.y)})).filter(o=>o.j!==i&&N[o.j].f===Infinity&&o.d<70).sort((p,q)=>p.d-q.d);
+    const pick=cand.slice(0,2+(r()<0.4?1:0)).filter(()=>r()<0.78);
+    let em=0;pick.forEach(o=>{const b=N[o.j];b.f=a.f+o.d/V;nn.push({x0:a.x,y0:a.y,t0:a.f,x1:b.x,y1:b.y,t1:b.f,ends:true});queue.push(o.j);em++;});
+    const nEsc=(r()<0.5?1:0)+(em<2?1:0);for(let e=0;e<nEsc;e++){const ang=r()*6.283;nn.push({x0:a.x,y0:a.y,t0:a.f,x1:a.x+Math.cos(ang)*90,y1:a.y+Math.sin(ang)*90,t1:a.f+90/V,ends:false});}
+    a.ang=r()*6.283;}
+  let tEnd=0;N.forEach(n=>{if(n.f<Infinity)tEnd=Math.max(tEnd,n.f);});
+  const gl=el('g',{},w);
+  el('rect',{x:20,y:20,width:760,height:410,rx:10,fill:'none',stroke:'#1c2a44','stroke-width':1},gl);
+  N.forEach(n=>{n.g=el('g',{},w);n.c=el('circle',{cx:n.x,cy:n.y,r:9,fill:'#5b8def',stroke:'#9ec0ff','stroke-width':0.8},n.g);
+    n.a=el('circle',{r:5,fill:'#ff9a62'},w);n.b=el('circle',{r:5,fill:'#ff7a5c'},w);n.fl=el('circle',{cx:n.x,cy:n.y,fill:'none',stroke:'#ffe08a','stroke-width':2},w);});
+  txt(w,170,436,'Noyaux d’uranium 235',{size:10,fill:'#9ec0ff'});
+  const nc=nn.map(()=>el('circle',{r:2.4,fill:'#ffe08a'},w));
+  const lab=txt(w,30,60,'neutron',{size:9,fill:'#ffe08a'});
+  return {duration:tEnd+3.5,
+    update(t){
+      N.forEach(n=>{if(n.f===Infinity||t<n.f){n.c.setAttribute('opacity',1);n.a.setAttribute('opacity',0);n.b.setAttribute('opacity',0);n.fl.setAttribute('opacity',0);return;}
+        const d=t-n.f,u=Math.min(d,2.5),sp=26,vx=Math.cos(n.ang),vy=Math.sin(n.ang);
+        n.c.setAttribute('opacity',0);
+        const op=Math.max(0.0,1-Math.max(0,d-1)/1.2);
+        n.a.setAttribute('cx',n.x+vx*sp*u*(1-u/6));n.a.setAttribute('cy',n.y+vy*sp*u*(1-u/6));n.b.setAttribute('cx',n.x-vx*sp*u*(1-u/6)*0.8);n.b.setAttribute('cy',n.y-vy*sp*u*(1-u/6)*0.8);
+        n.a.setAttribute('opacity',op);n.b.setAttribute('opacity',op);
+        n.fl.setAttribute('r',(9+d*40).toFixed(1));n.fl.setAttribute('opacity',Math.max(0,0.9-d*1.6).toFixed(2));});
+      nn.forEach((q,i)=>{const c=nc[i];if(t<q.t0||(q.ends&&t>q.t1)||t>q.t1+0.0&&!q.ends&&t>q.t1+0.6){c.setAttribute('opacity',0);return;}
+        const u=clamp((t-q.t0)/(q.t1-q.t0),0,1);c.setAttribute('cx',lerp(q.x0,q.x1,u));c.setAttribute('cy',lerp(q.y0,q.y1,u));c.setAttribute('opacity',1);});
+    },
+    info(t){const k=N.filter(n=>n.f<=t).length;const E=k*200;return `${k} fission${k>1?'s':''} · énergie libérée ≈ ${nf(E,0)} MeV (200 MeV par fission) · 1 gramme d’U-235 qui fissionne entièrement donne environ 8,2·10¹⁰ J`;}};
+}});
+/* --- 2. Orion --- */
+SC2.push({id:'orion',name:'Orion',speed:1,zoomMax:10,step:0.02,
+desc:'Principe du projet Orion (Ulam, Everett ; Taylor et Dyson, 1958) : une charge nucléaire entourée de 1 000 kg de matière est lâchée sous le vaisseau, explose, et le plasma frappe la plaque-poussoir. Les amortisseurs lissent le choc. Valeurs de l’animation : vaisseau de 4 000 t, vₑ = 30 km/s, 1 000 kg par impulsion, 2 impulsions par seconde, soit 7,5 m/s gagnés à chaque impulsion. Le fond défile plus vite à mesure que la vitesse augmente.',
+build(w){
+  const stars=[];const r=rng(31);for(let i=0;i<70;i++){stars.push({x:r()*800,y:r()*450,s:0.5+r()*1.2,c:el('circle',{r:0.5+r()*0.8,fill:'#e5ebf4',opacity:0.3+r()*0.6},w)});}
+  const ship=el('g',{},w);
+  const spr=el('polyline',{fill:'none',stroke:'#98a5bb','stroke-width':1.6},ship);
+  el('polygon',{points:'400,60 424,118 376,118',fill:'#cfd8e6',stroke:'#8ea0b8'},ship);
+  el('rect',{x:376,y:118,width:48,height:130,fill:'#b8c4d6',stroke:'#8ea0b8'},ship);
+  el('rect',{x:370,y:248,width:60,height:10,fill:'#6d7c95'},ship);
+  txt(ship,400,170,'équipage',{anchor:'middle',size:7,fill:'#1d2839'});txt(ship,400,200,'réservoirs',{anchor:'middle',size:7,fill:'#1d2839'});
+  const plate=el('g',{},ship);el('ellipse',{cx:400,cy:300,rx:62,ry:7,fill:'#e3a54e',stroke:'#a56e1f'},plate);
+  txt(w,490,305,'Plaque-poussoir',{size:9,weight:600});txt(w,445,268,'Amortisseurs',{size:8,fill:'#98a5bb'});
+  const bomb=el('circle',{r:4,fill:'#ff9a62',stroke:'#ffd9a0'},w),flash=el('circle',{cx:400,r:10,fill:'#fff3c4'},w),plasma=el('ellipse',{cx:400,fill:'#ff9a62'},w);
+  return {update(t){const N=t*2,tau=mod(N,1),v=N*7.5,dist=3.75*t*t*2;
+    stars.forEach(s=>{s.c.setAttribute('cx',s.x);s.c.setAttribute('cy',mod(s.y+dist*0.12*s.s,450));});
+    const bump=tau<0.48?0:tau<0.55?sst((tau-0.48)/0.07):1-sst((tau-0.55)/0.4);const py=-16*bump;
+    plate.setAttribute('transform',`translate(0 ${py*-0.0})`);
+    const pts=[];for(let i=0;i<=8;i++)pts.push(`${(i%2?390:410)+0},${(258+(300-258)*i/8).toFixed(1)}`);
+    // amortisseurs comprimés
+    const top=258,bot=300-bump*14;const q=[];for(let i=0;i<=8;i++)q.push(`${i%2?392:408},${(top+(bot-top)*i/8).toFixed(1)}`);spr.setAttribute('points',q.join(' '));
+    plate.setAttribute('transform',`translate(0 ${(-bump*14).toFixed(1)})`);
+    const by=tau<0.35?lerp(308,385,sst(tau/0.35)):385;
+    bomb.setAttribute('cx',400);bomb.setAttribute('cy',by);bomb.setAttribute('opacity',tau<0.35?1:0);
+    const fo=tau>=0.35&&tau<0.6?1-(tau-0.35)/0.25:0;flash.setAttribute('cy',385);flash.setAttribute('r',(8+Math.max(0,tau-0.35)*220).toFixed(1));flash.setAttribute('opacity',fo.toFixed(2));
+    const pf=tau>=0.35&&tau<0.52?sst((tau-0.35)/0.17):0;const ph=pf*74;plasma.setAttribute('cy',385-ph/2);plasma.setAttribute('ry',(ph/2+0.1).toFixed(1));plasma.setAttribute('rx',(6+pf*54).toFixed(1));plasma.setAttribute('opacity',tau<0.52&&tau>=0.35?0.55:0);
+    this.v=v;this.n=Math.floor(N)+1;},
+    info(t){const N=t*2;return `impulsion n° ${Math.floor(N)+1} · vitesse ${nf(Math.floor(N)*7.5,1)} m/s · accélération moyenne 15 m/s² (1,5 g)`;}};
+}});
+/* --- 3. NERVA --- */
+SC2.push({id:'nerva',name:'NERVA',speed:3,zoomMax:12,step:0.05,
+desc:'Propulsion nucléaire thermique (programmes Rover puis NERVA, 1955 à 1973) : l’hydrogène liquide traverse le cœur du réacteur, où la fission d’uranium chauffe le combustible. Il atteint environ 2 270 K, puis se détend dans la tuyère. Plus l’hydrogène est léger, plus il va vite à température donnée : vₑ voisine de 8 km/s. Les tambours de contrôle (bore) règlent la réaction en chaîne.',
+build(w){
+  starfield(w,40,2,0,0,800,450);
+  const wH=x=>x<430?44:x<470?lerp(44,12,(x-430)/40):x<640?lerp(12,80,(x-470)/170):lerp(80,100,(x-640)/140);
+  el('rect',{x:20,y:170,width:130,height:110,rx:16,fill:'#14315a',stroke:'#5b8def','stroke-width':2},w);txt(w,85,222,'Hydrogène',{anchor:'middle',size:11,weight:600,fill:'#bcd3ff'});txt(w,85,238,'liquide, 20 K',{anchor:'middle',size:9,fill:'#8fb0e6'});
+  el('path',{d:'M150,225 H190',stroke:'#5b8def','stroke-width':3,fill:'none'},w);
+  el('rect',{x:190,y:182,width:240,height:86,fill:'#27334a',stroke:'#98a5bb','stroke-width':2},w);
+  const cl=el('rect',{x:190,y:182,width:240,height:86,fill:'#ff5a36',opacity:0.1},w);
+  for(let i=0;i<10;i++)for(let j=0;j<3;j++)el('circle',{cx:206+i*23.5,cy:198+j*27,r:5.5,fill:'#3d4f6e',stroke:'#cdb98a','stroke-width':0.6},w);
+  const drums=[];[[200,166],[270,166],[340,166],[410,166],[200,284],[270,284],[340,284],[410,284]].forEach(c=>{const g=el('g',{},w);el('circle',{cx:0,cy:0,r:11,fill:'#c9a14a'},g);el('path',{d:'M0,-11 A11,11 0 0 1 0,11 Z',fill:'#1b2434'},g);drums.push({g,c});});
+  el('path',{d:'M430,182 L470,213 Q560,205 650,152',fill:'none',stroke:'#98a5bb','stroke-width':5,'stroke-linecap':'round'},w);
+  el('path',{d:'M430,268 L470,237 Q560,245 650,298',fill:'none',stroke:'#98a5bb','stroke-width':5,'stroke-linecap':'round'},w);
+  const s=stream(w,{N:100,x0:150,x1:790,seed:3,v:x=>x<190?60:x<430?22:x<470?lerp(22,60,(x-430)/40):x<640?lerp(60,190,(x-470)/170):190,
+    pos:(x,i,lat)=>{const ch=[198,225,252][i%3];return x<190?225:x<430?ch+lat*7:225+lat*wH(x)*0.85;},
+    col:x=>x<190?'#6fa8ff':x<430?mix('#6fa8ff','#ff5a36',(x-190)/240):'#ff5a36',op:x=>x<650?1:Math.max(0.05,1-(x-650)/140),r:()=>2});
+  const neu=[];const rr=rng(9);for(let i=0;i<26;i++)neu.push({x:200+rr()*220,y:188+rr()*74,ph:rr()*6.28,c:el('circle',{r:1.6,fill:'#ffe08a'},w)});
+  txt(w,310,146,'Cœur : uranium enrichi + graphite',{anchor:'middle',size:9,weight:600});txt(w,310,306,'Tambours de contrôle',{anchor:'middle',size:8,fill:'#cdb98a'});
+  txt(w,310,332,'≈ 2 270 K en sortie du cœur',{anchor:'middle',size:9,fill:'#ff9a62'});txt(w,560,138,'Tuyère',{size:9,weight:600});
+  arrow(w,500,400,320,400,'#ff6b6b',3);txt(w,410,392,'Poussée',{anchor:'middle',size:10,fill:'#ff9b9b',weight:600});
+  arrow(w,620,400,770,400,'#4cc3dc',3);txt(w,695,392,'Gaz : vₑ ≈ 8 km/s',{anchor:'middle',size:10,fill:'#9be3f3',weight:600});
+  return {update(t){s.update(t);cl.setAttribute('opacity',(0.12+0.04*Math.sin(t*5)).toFixed(2));
+    drums.forEach((d,i)=>d.g.setAttribute('transform',`translate(${d.c[0]} ${d.c[1]}) rotate(${(70+25*Math.sin(t*0.6+i)).toFixed(1)})`));
+    neu.forEach(n=>{n.c.setAttribute('cx',(n.x+10*Math.sin(t*3.1+n.ph)).toFixed(1));n.c.setAttribute('cy',(n.y+9*Math.cos(t*2.3+n.ph*1.7)).toFixed(1));});},
+    info(t){return 'Fission dans le cœur → chaleur → hydrogène à 2 270 K · pas de combustion, donc pas d’oxygène : les molécules d’hydrogène (2 u) vont plus vite que les gaz d’eau (18 u).';}};
+}});
+/* --- 4. Fusion dans le Soleil --- */
+SC2.push({id:'fusion',name:'Fusion solaire',speed:2,zoomMax:20,step:0.05,duration:12,
+desc:'La chaîne proton-proton au cœur du Soleil (≈ 15 millions de kelvins) : deux protons s’unissent par effet tunnel (Gamow, 1928) malgré la répulsion électrique, l’un devient neutron par interaction faible (Bethe, 1939) et forme du deutérium en émettant un positon et un neutrino ; le deutérium capte un proton (hélium 3) ; deux hélium 3 donnent un hélium 4 et rendent deux protons. Bilan : 4 protons → 1 hélium 4, soit 26,7 MeV dont 0,7 % de la masse transformée (Einstein, 1905 ; Eddington, 1920).',
+build(w){
+  const P='#ff7a5c',Nn='#9fb0c8';
+  const mir=K=>K.map(k=>[k[0],k[1],450-k[2]]);
+  const nuc=[];
+  const add=(K,c0,c1,tc,end)=>{nuc.push({K,c0,c1,tc,end:end||99,e:el('circle',{r:5.5,stroke:'#0a0f1a','stroke-width':0.6},w)});};
+  const A_p1=[[0,110,110],[1.6,294,129],[6,294,129],[7.6,436,219],[9,436,219],[12,696,219]];
+  const A_n2=[[0,110,160],[1.6,306,141],[6,306,141],[7.6,444,219],[9,444,219],[12,704,219]];
+  const A_p5=[[3,700,135],[4.4,299,153],[6,299,153],[7.6,440,226],[9.5,610,150],[12,720,110]];
+  [A_p1,A_n2,A_p5].forEach((K,i)=>{add(K,P,i===1?Nn:P,i===1?1.6:null);});
+  [mir(A_p1),mir(A_n2),mir(A_p5)].forEach((K,i)=>{add(K,P,i===1?Nn:P,i===1?1.6:null);});
+  const ke=[],mk=(K,col,r,vEnd)=>{ke.push({K,vEnd,e:el('circle',{r,fill:col},w)});};
+  const epA=[[1.6,300,135],[3.4,382,62]],nuA=[[1.6,300,135],[3.4,452,96]],gA=[[4.4,302,140],[6,430,92]];
+  [epA,nuA,gA].forEach((K,i)=>mk(K,['#5ad1e6','#ffffff','#ffe08a'][i],[3,2,3.2][i],K[K.length-1][0]));
+  [mir(epA),mir(nuA),mir(gA)].forEach((K,i)=>mk(K,['#5ad1e6','#ffffff','#ffe08a'][i],[3,2,3.2][i],K[K.length-1][0]));
+  const fl1=el('circle',{r:14,fill:'none',stroke:'#fff3c4','stroke-width':2},w),fl2=el('circle',{r:14,fill:'none',stroke:'#fff3c4','stroke-width':2},w),fl3=el('circle',{r:14,fill:'none',stroke:'#ffe08a','stroke-width':2},w);
+  const cap=txt(w,400,425,'',{anchor:'middle',size:12,weight:600,fill:'#ffe08a'});
+  const lg=[['p','proton',P],['n','neutron',Nn],['e⁺','positon','#5ad1e6'],['ν','neutrino','#ffffff'],['γ','photon','#ffe08a']];
+  lg.forEach((l,i)=>{el('circle',{cx:30,cy:30+i*17,r:4,fill:l[2]},w);txt(w,40,33+i*17,l[1],{size:9});});
+  return {update(t){
+    nuc.forEach(n=>{const p=keyPos(n.K,t);if(!p){n.e.setAttribute('opacity',0);return;}n.e.setAttribute('opacity',1);n.e.setAttribute('cx',p[0].toFixed(1));n.e.setAttribute('cy',p[1].toFixed(1));n.e.setAttribute('fill',n.tc&&t>=n.tc?n.c1:n.c0);});
+    ke.forEach(k=>{const p=keyPos(k.K,t);if(!p||t>k.vEnd+0.6){k.e.setAttribute('opacity',0);return;}k.e.setAttribute('cx',p[0].toFixed(1));k.e.setAttribute('cy',p[1].toFixed(1));k.e.setAttribute('opacity',Math.max(0,1-Math.max(0,t-k.vEnd)/0.6).toFixed(2));});
+    const f=(t0,c)=>{const d=t-t0;return d>=0&&d<0.9?[8+d*40,(1-d/0.9)]:[0,0];};
+    let a=f(1.6),b=f(4.4),c=f(7.6);fl1.setAttribute('cx',300);fl1.setAttribute('cy',135);fl1.setAttribute('r',a[0]);fl1.setAttribute('opacity',a[1]);
+    fl2.setAttribute('cx',300);fl2.setAttribute('cy',315);fl2.setAttribute('r',a[0]);fl2.setAttribute('opacity',a[1]);
+    fl3.setAttribute('cx',440);fl3.setAttribute('cy',225);fl3.setAttribute('r',c[0]*1.3);fl3.setAttribute('opacity',c[1]);
+    cap.textContent=t<3?'1 · p + p → deutérium (p + n) + positon + neutrino':t<6?'2 · deutérium + p → hélium 3 + photon γ':t<9?'3 · hélium 3 + hélium 3 → hélium 4 + 2 protons':'Bilan : 4 protons → 1 noyau d’hélium 4 (26,7 MeV)';},
+    info(t){return t<3?'Étape 1 : la répulsion électrique est vaincue par effet tunnel ; l’un des protons se transforme en neutron (interaction faible), très rare : c’est ce qui rend le Soleil lent à brûler (≈ 10 milliards d’années).':t<6?'Étape 2 : capture de proton, rapide (quelques secondes à l’échelle d’un noyau).':t<9?'Étape 3 : deux hélium 3 fusionnent ; deux protons repartent et peuvent recommencer la chaîne.':'Chaque seconde, le Soleil fusionne environ 600 millions de tonnes d’hydrogène et en convertit environ 4 millions de tonnes en énergie.';}};
+}});
+
+/* ===== Introductions : images de fusée et de planètes (partie 2) ===== */
+function orionShipDraw(p){const g=el('g',{},p);
+  el('polygon',{points:'400,60 424,118 376,118',fill:'#cfd8e6',stroke:'#8ea0b8'},g);el('rect',{x:376,y:118,width:48,height:130,fill:'#b8c4d6',stroke:'#8ea0b8'},g);el('rect',{x:370,y:248,width:60,height:10,fill:'#6d7c95'},g);
+  el('polyline',{points:'408,258 392,268 408,278 392,288 408,298 400,300',fill:'none',stroke:'#98a5bb','stroke-width':1.6},g);el('ellipse',{cx:400,cy:302,rx:62,ry:7,fill:'#e3a54e',stroke:'#a56e1f'},g);return g;}
+const IN2={};
+IN2.orion={T:8,hold:2.5,zoom:1/0.35,target:[400,300],end:[400,300],
+  draw(G){starfield(G,70,5,-200,-100,1200,700);earthImg(G,150,560,330);moonImg(G,690,70,22);txt(G,690,108,'Lune',{anchor:'middle',size:11,fill:'#d6d9e0'});
+    const s=el('g',{transform:'translate(400 300) scale(0.35) translate(-400 -300)'},G);orionShipDraw(s);
+    return [txt(G,455,215,'Vaisseau Orion (projet, 1958)',{size:12,weight:600}),txt(G,455,235,'propulsé par de petites explosions nucléaires',{size:10,fill:'#98a5bb'}),txt(G,180,330,'Terre',{size:12,fill:'#9ec0ff'})];},
+  info(t){return t<2.5?'Orion : un vaisseau poussé par une succession d\u2019explosions nucléaires, ici près de la Terre.':'Zoom sur la plaque-poussoir, là où chaque explosion frappe le vaisseau.';}};
+IN2.nerva={T:8,hold:2.5,zoom:8,target:[400,405],end:[400,225],
+  draw(G){starfield(G,70,9,-200,-100,1200,700);earthImg(G,120,560,300);
+    const g=el('g',{},G);
+    el('path',{d:'M380,95 C380,62 391,38 400,22 C409,38 420,62 420,95 Z',fill:'#f5f7fb',stroke:'#aab6cc','stroke-width':0.8},g);
+    el('rect',{x:378,y:95,width:44,height:50,fill:'#eef2f8',stroke:'#aab6cc'},g);el('rect',{x:378,y:130,width:44,height:15,fill:'#2b3446'},g);
+    el('rect',{x:372,y:145,width:56,height:185,rx:6,fill:'#dfe6f0',stroke:'#aab6cc'},g);el('rect',{x:372,y:200,width:56,height:5,fill:'#e3a54e'},g);el('rect',{x:372,y:270,width:56,height:5,fill:'#e3a54e'},g);
+    txt(g,400,185,'H₂',{anchor:'middle',size:16,weight:700,fill:'#4a5a78'});
+    el('rect',{x:360,y:330,width:80,height:8,fill:'#6d7c95'},g);
+    el('rect',{x:378,y:338,width:44,height:40,rx:4,fill:'#3b3f4a',stroke:'#8ea0b8'},g);el('rect',{x:378,y:352,width:44,height:6,fill:'#f2c94c'},g);
+    el('path',{d:'M388,378 L412,378 L426,412 L374,412 Z',fill:'#8a96ab',stroke:'#46526b'},g);
+    const fl=el('polygon',{points:'380,412 420,412 400,440',fill:'#b48cff',opacity:0.6},g);
+    return [txt(G,445,60,'Fusée nucléaire thermique',{size:12,weight:600}),txt(G,445,330,'Réservoir d\u2019hydrogène',{size:10,fill:'#98a5bb'}),txt(G,445,365,'Réacteur',{size:11,fill:'#ffb347',weight:600}),txt(G,445,410,'Tuyère',{size:11,fill:'#ffb347',weight:600})];},
+  info(t){return t<2.5?'Fusée à propulsion nucléaire thermique : un grand réservoir d\u2019hydrogène, un réacteur, une tuyère.':'Zoom sur le réacteur et la tuyère, puis coupe du moteur.';}};
+IN2.fusion={T:8,hold:2.5,zoom:6,target:[400,225],end:[400,225],
+  draw(G){starfield(G,60,12,-200,-100,1200,700);sunImg(G,400,225,150);const r=rng(4);for(let i=0;i<60;i++){const a=r()*6.283,d=Math.sqrt(r())*140;el('circle',{cx:400+d*Math.cos(a),cy:225+d*Math.sin(a),r:3+r()*5,fill:'#ffb347',opacity:0.25},G);}
+    marsImg(G,720,80,22);txt(G,720,120,'Mars',{anchor:'middle',size:10,fill:'#ff9b85'});earthImg(G,80,380,28);txt(G,80,425,'Terre',{anchor:'middle',size:10,fill:'#9ec0ff'});
+    return [txt(G,400,60,'Le Soleil : un réacteur à fusion',{anchor:'middle',size:14,weight:600,fill:'#ffe9a8'}),txt(G,400,415,'Cap sur le cœur, à 15 millions de kelvins',{anchor:'middle',size:11,fill:'#ffe9a8'})];},
+  info(t){return t<2.5?'Le Soleil, vu de l\u2019extérieur : sa lumière vient de réactions de fusion nucléaire en son cœur.':'Zoom vers le cœur, où les protons fusionnent.';}};
+withIntro(SC2[1],IN2.orion);withIntro(SC2[2],IN2.nerva);withIntro(SC2[3],IN2.fusion);
+
+SC2[1].speed=2;SC2[3].speed=3;
+
+/* --- 3. Système solaire : trajet exact Terre → Mars --- */
+SC2.push({id:'voyage',name:'Voyage vers Mars',end:'Arrivée à Mars après 180 jours (≈ 6 mois), 79 jours plus tôt qu’en transfert de Hohmann. Prix : Δv de 6,2 km/s au lieu de 4,7, soit 54 % de la masse en propergol (vₑ = 8 km/s) au lieu de 44 %. Gain : moins de mois d’exposition aux radiations.',speed:3,zoomMax:300,zoomMin:0.04,step:0.05,duration:82,
+desc:'La même trajectoire pour une fusée nucléaire thermique (NERVA) : les poussées sont brèves devant 180 jours, la trajectoire est donc celle d\u2019une fusée à poussée instantanée. Trajet complet, calculé par intégration numérique (gravitation du Soleil, de la Terre, de la Lune et de Mars ; orbites circulaires dans un même plan). Étapes : un tour en orbite basse à 200 km, allumage (Δv ≈ 3,744 km/s) qui met la fusée sur une orbite de fuite, survol de la Lune à 49 000 km, sortie de l’attraction terrestre, 180 jours en orbite autour du Soleil (trajectoire plus tendue qu’une ellipse de Hohmann, 1925 : 79 jours de moins), approche de Mars avec un périgée de 400 km et freinage de capture de 2,466 km/s. Le temps est accéléré de façon variable : lent près des planètes, rapide dans le vide. La caméra suit seule ; toucher à la vue la fige, « Recentrer » la rend automatique.',
+build(w){
+  const TR={"G":[[0.0,3285.6,-5690.6],[0.000198,3455.6,-5590.9],[0.000396,3624.3,-5488.8],[0.000594,3791.6,-5384.4],[0.000792,3957.8,-5277.6],[0.000991,4122.7,-5168.4],[0.001191,4286.4,-5056.6],[0.001391,4449.0,-4942.4],[0.001593,4610.6,-4825.7],[0.001795,4771.1,-4706.3],[0.001999,4930.7,-4584.3],[0.002204,5089.3,-4459.6],[0.00241,5247.0,-4332.2],[0.002618,5403.8,-4202.0],[0.002828,5559.8,-4068.9],[0.00304,5715.0,-3932.9],[0.003254,5869.5,-3794.0],[0.003471,6023.3,-3652.0],[0.00369,6176.4,-3506.9],[0.003911,6328.8,-3358.6],[0.004136,6480.6,-3207.0],[0.004363,6631.8,-3052.2],[0.004594,6782.5,-2893.9],[0.004827,6932.6,-2732.1],[0.005065,7082.3,-2566.8],[0.005306,7231.5,-2397.8],[0.005552,7380.2,-2225.1],[0.005801,7528.5,-2048.5],[0.006055,7676.5,-1867.9],[0.006314,7824.1,-1683.4],[0.006577,7971.3,-1494.6],[0.006846,8118.2,-1301.6],[0.007119,8264.9,-1104.2],[0.007399,8411.2,-902.4],[0.007684,8557.3,-695.9],[0.007976,8703.2,-484.7],[0.008274,8848.9,-268.6],[0.008579,8994.4,-47.5],[0.008891,9139.7,178.7],[0.00921,9284.9,410.2],[0.009537,9429.9,647.1],[0.009872,9574.9,889.6],[0.010215,9719.7,1137.8],[0.010567,9864.4,1391.9],[0.010928,10009.1,1652.1],[0.011299,10153.7,1918.5],[0.01168,10298.3,2191.3],[0.012071,10442.9,2470.6],[0.012473,10587.4,2756.8],[0.012886,10732.0,3049.9],[0.013311,10876.6,3350.2],[0.013748,11021.2,3657.9],[0.014198,11165.8,3973.1],[0.014661,11310.5,4296.2],[0.015138,11455.3,4627.3],[0.01563,11600.1,4966.6],[0.016136,11745.0,5314.5],[0.016658,11890.0,5671.1],[0.017197,12035.1,6036.8],[0.017752,12180.3,6411.7],[0.018325,12325.7,6796.2],[0.018916,12471.2,7190.5],[0.019527,12616.8,7594.9],[0.020157,12762.6,8009.7],[0.020808,12908.5,8435.3],[0.021481,13054.6,8871.9],[0.022176,13200.9,9319.9],[0.022894,13347.4,9779.6],[0.023637,13494.1,10251.3],[0.024405,13641.0,10735.5],[0.025199,13788.0,11232.4],[0.02602,13935.4,11742.5],[0.02687,14082.9,12266.2],[0.02775,14230.7,12803.8],[0.02866,14378.7,13355.8],[0.029603,14527.0,13922.6],[0.030578,14675.6,14504.6],[0.031588,14824.5,15102.4],[0.032634,14973.6,15716.3],[0.033718,15123.1,16346.9],[0.03484,15272.9,16994.7],[0.036003,15423.0,17660.1],[0.037208,15573.4,18343.8],[0.038456,15724.2,19046.2],[0.03975,15875.4,19767.9],[0.04109,16027.0,20509.5],[0.04248,16178.9,21271.7],[0.04392,16331.3,22054.9],[0.045414,16484.1,22859.9],[0.046962,16637.4,23687.3],[0.048567,16791.1,24537.9],[0.050231,16945.4,25412.2],[0.051957,17100.2,26311.0],[0.053746,17255.5,27235.1],[0.055602,17411.3,28185.1],[0.057526,17567.8,29162.0],[0.059522,17724.9,30166.5],[0.061592,17882.6,31199.4],[0.063738,18041.0,32261.6],[0.065964,18200.1,33354.0],[0.068273,18360.0,34477.6],[0.070668,18520.6,35633.1],[0.073151,18682.1,36821.7],[0.075727,18844.4,38044.3],[0.078399,19007.6,39302.0],[0.08117,19171.7,40595.7],[0.084043,19336.9,41926.7],[0.087023,19503.0,43296.0],[0.090114,19670.2,44704.8],[0.093319,19838.6,46154.2],[0.096643,20008.1,47645.6],[0.10009,20178.9,49180.2],[0.103664,20351.0,50759.3],[0.10737,20524.4,52384.2],[0.111213,20699.3,54056.4],[0.115198,20875.6,55777.2],[0.119329,21053.5,57548.2],[0.123612,21233.1,59370.8],[0.128051,21414.3,61246.6],[0.132654,21597.4,63177.3],[0.137425,21782.3,65164.5],[0.14237,21969.1,67209.9],[0.147495,22158.0,69315.2],[0.152807,22349.1,71482.4],[0.158311,22542.4,73713.1],[0.164015,22737.9,76009.5],[0.169926,22936.0,78373.4],[0.17605,23136.5,80807.0],[0.182395,23339.7,83312.2],[0.188968,23545.7,85891.3],[0.195777,23754.6,88546.6],[0.202829,23966.4,91280.2],[0.210134,24181.4,94094.6],[0.2177,24399.6,96992.3],[0.225534,24621.3,99975.7],[0.233647,24846.4,103047.4],[0.242047,25075.3,106210.1],[0.250744,25307.9,109466.6],[0.259748,25544.6,112819.6],[0.269068,25785.4,116272.2],[0.278716,26030.4,119827.2],[0.288701,26280.0,123487.8],[0.299036,26534.2,127257.2],[0.30973,26793.3,131138.6],[0.320797,27057.3,135135.5],[0.332247,27326.6,139251.3],[0.344093,27601.3,143489.6],[0.356349,27881.5,147854.0],[0.369026,28167.6,152348.5],[0.382139,28459.8,156976.9],[0.395702,28758.1,161743.2],[0.409728,29063.0,166651.7],[0.424232,29374.6,171706.5],[0.439231,29693.2,176912.1],[0.454738,30018.9,182273.1],[0.47077,30352.2,187794.1],[0.487344,30693.2,193479.9],[0.503875,31029.9,199130.1],[0.519975,31355.0,204614.4],[0.535652,31668.9,209937.8],[0.550914,31972.2,215105.0],[0.565769,32265.3,220120.9],[0.580227,32548.8,224990.1],[0.594295,32823.0,229717.2],[0.607984,33088.2,234306.6],[0.621302,33345.0,238762.5],[0.634259,33593.6,243089.3],[0.646864,33834.3,247290.9],[0.659126,34067.5,251371.4],[0.671055,34293.5,255334.6],[0.682661,34512.5,259184.5],[0.693951,34724.7,262924.6],[0.704935,34930.6,266558.5],[0.715623,35130.2,270089.9],[0.726023,35323.8,273522.0],[0.736143,35511.7,276858.2],[0.745993,35694.0,280101.9],[0.755581,35871.0,283256.0],[0.764915,36042.8,286323.7],[0.774003,36209.7,289308.1],[0.782854,36371.8,292212.0],[0.791476,36529.3,295038.3],[0.799875,36682.4,297789.8],[0.80806,36831.2,300469.2],[0.816039,36976.0,303079.1],[0.823818,37116.8,305622.2],[0.831405,37253.8,308100.8],[0.838807,37387.1,310517.6],[0.84603,37517.0,312874.9],[0.853082,37643.4,315175.0],[0.85997,37766.7,317420.3],[0.866699,37886.8,319612.9],[0.873276,38003.9,321755.1],[0.879708,38118.1,323849.1],[0.886,38229.6,325896.7],[0.89216,38338.5,327900.3],[0.898191,38444.8,329861.7],[0.904102,38548.8,331782.9],[0.909896,38650.4,333665.8],[0.915581,38749.8,335512.3],[0.921161,38847.1,337324.4],[0.926641,38942.3,339103.7],[0.932028,39035.7,340852.1],[0.937327,39127.3,342571.3],[0.942543,39217.1,344263.0],[0.94768,39305.3,345929.0],[0.952744,39391.9,347571.0],[0.957741,39477.1,349190.5],[0.962674,39560.9,350789.2],[0.967549,39643.5,352368.6],[0.972371,39724.8,353930.5],[0.977145,39804.9,355476.2],[0.981874,39884.0,357007.5],[0.986565,39962.2,358525.7],[0.991221,40039.4,360032.5],[0.995847,40115.9,361529.3],[1.000449,40191.5,363017.7],[1.005029,40266.5,364499.0],[1.009594,40340.9,365974.8],[1.014147,40414.8,367446.6],[1.018693,40488.2,368915.8],[1.023237,40561.3,370383.8],[1.027782,40634.0,371852.2],[1.032335,40706.5,373322.3],[1.036898,40778.8,374795.7],[1.041477,40850.9,376273.8],[1.046077,40923.1,377758.1],[1.050701,40995.3,379249.9],[1.055355,41067.6,380750.9],[1.060043,41140.0,382262.4],[1.06477,41212.7,383786.1],[1.06954,41285.7,385323.3],[1.074359,41359.1,386875.5],[1.079231,41432.9,388444.4],[1.08416,41507.2,390031.5],[1.089153,41582.1,391638.3],[1.094213,41657.7,393266.4],[1.099346,41734.0,394917.4],[1.104557,41811.1,396593.0],[1.109852,41889.1,398294.8],[1.115235,41968.0,400024.4],[1.120713,42047.9,401783.6],[1.126289,42128.9,403574.1],[1.131971,42211.1,405397.6],[1.137764,42294.6,407256.1],[1.143673,42379.3,409151.2],[1.149705,42465.5,411084.9],[1.155866,42553.1,413059.1],[1.162162,42642.4,415075.8],[1.168599,42733.2,417136.9],[1.175184,42825.8,419244.4],[1.181924,42920.3,421400.6],[1.188825,43016.6,423607.4],[1.195894,43114.9,425867.1],[1.203139,43215.4,428182.0],[1.210568,43318.0,430554.3],[1.218187,43422.9,432986.4],[1.226004,43530.2,435480.8],[1.234028,43640.0,438039.8],[1.242267,43752.3,440666.2],[1.25073,43867.4,443362.5],[1.259424,43985.3,446131.4],[1.268359,44106.1,448975.7],[1.277545,44229.9,451898.2],[1.286991,44356.8,454901.9],[1.296706,44487.1,457989.9],[1.306702,44620.7,461165.2],[1.316987,44757.9,464431.1],[1.327574,44898.7,467790.8],[1.338473,45043.3,471247.8],[1.349696,45191.8,474805.6],[1.361254,45344.4,478467.8],[1.373161,45501.2,482238.1],[1.385427,45662.4,486120.5],[1.398068,45828.1,490118.8],[1.411095,45998.5,494237.2],[1.424523,46173.7,498479.9],[1.438366,46354.0,502851.4],[1.45264,46539.5,507356.0],[1.467359,46730.3,511998.5],[1.482539,46926.7,516783.7],[1.498197,47128.9,521716.6],[1.51435,47337.1,526802.2],[1.531016,47551.4,532046.0],[1.548212,47772.2,537453.5],[1.565958,47999.5,543030.2],[1.584273,48233.7,548782.2],[1.603176,48474.9,554715.4],[1.62269,48723.5,560836.2],[1.642836,48979.6,567151.0],[1.663636,49243.6,573666.6],[1.685113,49515.7,580390.1],[1.707292,49796.2,587328.5],[1.730197,50085.3,594489.3],[1.753855,50383.4,601880.4],[1.778291,50690.8,609509.7],[1.803535,51007.8,617385.6],[1.829614,51334.8,625516.5],[1.856558,51672.1,633911.5],[1.884399,52020.0,642579.8],[1.913169,52378.9,651531.0],[1.9429,52749.2,660775.0],[1.973629,53131.4,670322.1],[2.005389,53525.8,680183.0],[2.03822,53932.9,690368.8],[2.072159,54353.1,700891.0],[2.107247,54786.9,711761.6],[2.143526,55234.7,722992.9],[2.181039,55697.1,734597.8],[2.219831,56174.7,746589.7],[2.259948,56667.9,758982.5],[2.301441,57177.3,771790.6],[2.344359,57703.5,785029.0],[2.388754,58247.2,798713.2],[2.434683,58808.9,812859.5],[2.482201,59389.4,827484.7],[2.531369,59989.4,842606.2],[2.582247,60609.5,858242.4],[2.6349,61250.5,874412.2],[2.689394,61913.3,891135.2],[2.7458,62598.6,908432.0],[2.80419,63307.4,926323.9],[2.864639,64040.4,944833.3],[2.927227,64798.7,963983.1],[2.992034,65583.3,983797.6],[3.059147,66395.1,1004301.9],[3.128654,67235.3,1025522.2],[3.200648,68105.0,1047485.6],[3.275227,69005.4,1070220.8],[3.352492,69937.6,1093757.3],[3.432547,70903.1,1118126.1],[3.515502,71903.1,1143359.3],[3.598836,72907.4,1168689.1],[3.682169,73911.3,1194001.2],[3.701234,74141.0,1199789.7]],"H":[[0.0,1.000022,-3.8e-05],[0.25,1.00016,0.00503],[0.5,1.00017,0.009923],[0.75,1.000156,0.014783],[1.0,1.000121,0.019627],[1.25,1.000062,0.024464],[1.5,0.999982,0.029292],[1.75,0.999883,0.034115],[2.0,0.999766,0.038934],[2.25,0.999629,0.043749],[2.5,0.999474,0.048561],[2.75,0.9993,0.05337],[3.0,0.999108,0.058177],[3.25,0.998897,0.062981],[3.5,0.998667,0.067783],[3.75,0.99842,0.072583],[4.0,0.998153,0.077381],[4.25,0.997868,0.082177],[4.5,0.997565,0.08697],[4.75,0.997244,0.091761],[5.0,0.996904,0.09655],[5.25,0.996545,0.101337],[5.5,0.996168,0.106121],[5.75,0.995773,0.110903],[6.0,0.99536,0.115682],[6.25,0.994928,0.12046],[6.5,0.994478,0.125234],[6.75,0.99401,0.130006],[7.0,0.993523,0.134775],[7.25,0.993018,0.139542],[7.5,0.992495,0.144305],[7.75,0.991954,0.149066],[8.0,0.991394,0.153824],[8.25,0.990817,0.158579],[8.5,0.990221,0.163331],[8.75,0.989607,0.168079],[9.0,0.988975,0.172825],[9.25,0.988325,0.177567],[9.5,0.987657,0.182306],[9.75,0.986971,0.187041],[10.0,0.986266,0.191772],[10.25,0.985544,0.1965],[10.5,0.984804,0.201225],[10.75,0.984046,0.205945],[11.0,0.98327,0.210662],[11.25,0.982476,0.215374],[11.5,0.981664,0.220083],[11.75,0.980835,0.224788],[12.0,0.979987,0.229488],[12.25,0.979122,0.234184],[12.5,0.978239,0.238876],[12.75,0.977338,0.243564],[13.0,0.97642,0.248246],[13.25,0.975484,0.252925],[13.5,0.97453,0.257598],[13.75,0.973559,0.262267],[14.0,0.97257,0.266932],[14.25,0.971564,0.271591],[14.5,0.97054,0.276245],[14.75,0.969499,0.280894],[15.0,0.96844,0.285539],[15.25,0.967364,0.290178],[15.5,0.96627,0.294811],[15.75,0.965159,0.29944],[16.0,0.964031,0.304063],[16.25,0.962885,0.30868],[16.5,0.961723,0.313292],[16.75,0.960543,0.317898],[17.0,0.959346,0.322499],[17.25,0.958132,0.327093],[17.5,0.9569,0.331682],[17.75,0.955652,0.336265],[18.0,0.954387,0.340842],[18.25,0.953105,0.345413],[18.5,0.951806,0.349977],[18.75,0.950489,0.354536],[19.0,0.949157,0.359088],[19.25,0.947807,0.363633],[19.5,0.946441,0.368172],[19.75,0.945057,0.372705],[20.0,0.943658,0.377231],[20.25,0.942241,0.38175],[20.5,0.940808,0.386263],[20.75,0.939358,0.390769],[21.0,0.937892,0.395267],[21.25,0.93641,0.399759],[21.5,0.934911,0.404244],[21.75,0.933396,0.408722],[22.0,0.931864,0.413192],[22.25,0.930316,0.417656],[22.5,0.928752,0.422112],[22.75,0.927172,0.42656],[23.0,0.925575,0.431002],[23.25,0.923963,0.435435],[23.5,0.922334,0.439861],[23.75,0.92069,0.44428],[24.0,0.919029,0.44869],[24.25,0.917353,0.453093],[24.5,0.915661,0.457488],[24.75,0.913953,0.461876],[25.0,0.912229,0.466255],[25.25,0.910489,0.470626],[25.5,0.908734,0.474989],[25.75,0.906964,0.479344],[26.0,0.905177,0.483691],[26.25,0.903376,0.488029],[26.5,0.901559,0.492359],[26.75,0.899726,0.49668],[27.0,0.897878,0.500993],[27.25,0.896015,0.505298],[27.5,0.894137,0.509594],[27.75,0.892243,0.513881],[28.0,0.890335,0.51816],[28.25,0.888411,0.522429],[28.5,0.886472,0.52669],[28.75,0.884518,0.530942],[29.0,0.88255,0.535185],[29.25,0.880566,0.539419],[29.5,0.878568,0.543644],[29.75,0.876555,0.54786],[30.0,0.874528,0.552067],[30.25,0.872485,0.556264],[30.5,0.870429,0.560452],[30.75,0.868357,0.564631],[31.0,0.866271,0.5688],[31.25,0.864171,0.57296],[31.5,0.862057,0.57711],[31.75,0.859928,0.581251],[32.0,0.857785,0.585382],[32.25,0.855628,0.589504],[32.5,0.853456,0.593615],[32.75,0.851271,0.597717],[33.0,0.849072,0.601809],[33.25,0.846858,0.605892],[33.5,0.844631,0.609964],[33.75,0.84239,0.614026],[34.0,0.840136,0.618078],[34.25,0.837867,0.622121],[34.5,0.835585,0.626153],[34.75,0.83329,0.630174],[35.0,0.83098,0.634186],[35.25,0.828658,0.638187],[35.5,0.826322,0.642178],[35.75,0.823973,0.646159],[36.0,0.82161,0.650129],[36.25,0.819234,0.654089],[36.5,0.816845,0.658038],[36.75,0.814443,0.661977],[37.0,0.812028,0.665905],[37.25,0.8096,0.669822],[37.5,0.807159,0.673729],[37.75,0.804705,0.677625],[38.0,0.802239,0.68151],[38.25,0.799759,0.685384],[38.5,0.797267,0.689248],[38.75,0.794763,0.6931],[39.0,0.792246,0.696942],[39.25,0.789716,0.700773],[39.5,0.787174,0.704593],[39.75,0.78462,0.708401],[40.0,0.782053,0.712199],[40.25,0.779474,0.715985],[40.5,0.776883,0.71976],[40.75,0.77428,0.723524],[41.0,0.771665,0.727277],[41.25,0.769038,0.731019],[41.5,0.766399,0.734749],[41.75,0.763748,0.738467],[42.0,0.761085,0.742175],[42.25,0.758411,0.745871],[42.5,0.755725,0.749555],[42.75,0.753028,0.753228],[43.0,0.750318,0.75689],[43.25,0.747598,0.760539],[43.5,0.744866,0.764178],[43.75,0.742122,0.767804],[44.0,0.739368,0.771419],[44.25,0.736602,0.775022],[44.5,0.733825,0.778614],[44.75,0.731037,0.782194],[45.0,0.728238,0.785762],[45.25,0.725428,0.789318],[45.5,0.722607,0.792862],[45.75,0.719775,0.796394],[46.0,0.716933,0.799915],[46.25,0.71408,0.803423],[46.5,0.711216,0.80692],[46.75,0.708341,0.810404],[47.0,0.705456,0.813877],[47.25,0.702561,0.817337],[47.5,0.699655,0.820786],[47.75,0.696739,0.824222],[48.0,0.693813,0.827646],[48.25,0.690877,0.831058],[48.5,0.68793,0.834458],[48.75,0.684973,0.837846],[49.0,0.682007,0.841221],[49.25,0.67903,0.844584],[49.5,0.676044,0.847935],[49.75,0.673047,0.851274],[50.0,0.670041,0.8546],[50.25,0.667026,0.857914],[50.5,0.664,0.861215],[50.75,0.660965,0.864504],[51.0,0.657921,0.867781],[51.25,0.654867,0.871045],[51.5,0.651804,0.874297],[51.75,0.648732,0.877536],[52.0,0.64565,0.880763],[52.25,0.642559,0.883977],[52.5,0.639459,0.887179],[52.75,0.63635,0.890368],[53.0,0.633232,0.893545],[53.25,0.630106,0.896709],[53.5,0.62697,0.899861],[53.75,0.623825,0.903],[54.0,0.620672,0.906126],[54.25,0.61751,0.909239],[54.5,0.61434,0.91234],[54.75,0.611161,0.915429],[55.0,0.607973,0.918504],[55.25,0.604777,0.921567],[55.5,0.601573,0.924617],[55.75,0.59836,0.927654],[56.0,0.595139,0.930679],[56.25,0.591911,0.933691],[56.5,0.588673,0.93669],[56.75,0.585428,0.939676],[57.0,0.582175,0.942649],[57.25,0.578914,0.94561],[57.5,0.575645,0.948558],[57.75,0.572369,0.951492],[58.0,0.569084,0.954415],[58.25,0.565792,0.957324],[58.5,0.562493,0.96022],[58.75,0.559185,0.963103],[59.0,0.555871,0.965974],[59.25,0.552548,0.968832],[59.5,0.549219,0.971676],[59.75,0.545882,0.974508],[60.0,0.542538,0.977327],[60.25,0.539187,0.980133],[60.5,0.535828,0.982926],[60.75,0.532463,0.985705],[61.0,0.52909,0.988472],[61.25,0.525711,0.991226],[61.5,0.522325,0.993968],[61.75,0.518932,0.996696],[62.0,0.515532,0.999411],[62.25,0.512125,1.002113],[62.5,0.508712,1.004802],[62.75,0.505292,1.007478],[63.0,0.501866,1.010141],[63.25,0.498433,1.012791],[63.5,0.494994,1.015428],[63.75,0.491548,1.018052],[64.0,0.488097,1.020663],[64.25,0.484638,1.02326],[64.5,0.481174,1.025845],[64.75,0.477704,1.028417],[65.0,0.474227,1.030976],[65.25,0.470745,1.033521],[65.5,0.467257,1.036054],[65.75,0.463762,1.038574],[66.0,0.460262,1.04108],[66.25,0.456756,1.043574],[66.5,0.453245,1.046054],[66.75,0.449727,1.048521],[67.0,0.446205,1.050976],[67.25,0.442676,1.053417],[67.5,0.439142,1.055845],[67.75,0.435603,1.05826],[68.0,0.432058,1.060662],[68.25,0.428508,1.063051],[68.5,0.424953,1.065427],[68.75,0.421393,1.06779],[69.0,0.417827,1.07014],[69.25,0.414256,1.072476],[69.5,0.41068,1.0748],[69.75,0.4071,1.077111],[70.0,0.403514,1.079408],[70.25,0.399923,1.081693],[70.5,0.396328,1.083964],[70.75,0.392728,1.086223],[71.0,0.389123,1.088468],[71.25,0.385513,1.0907],[71.5,0.381899,1.09292],[71.75,0.378281,1.095126],[72.0,0.374657,1.097319],[72.25,0.37103,1.0995],[72.5,0.367398,1.101667],[72.75,0.363761,1.103821],[73.0,0.360121,1.105962],[73.25,0.356476,1.108091],[73.5,0.352827,1.110206],[73.75,0.349173,1.112308],[74.0,0.345516,1.114397],[74.25,0.341855,1.116474],[74.5,0.33819,1.118537],[74.75,0.33452,1.120587],[75.0,0.330847,1.122625],[75.25,0.32717,1.124649],[75.5,0.32349,1.126661],[75.75,0.319805,1.128659],[76.0,0.316117,1.130645],[76.25,0.312426,1.132617],[76.5,0.308731,1.134577],[76.75,0.305032,1.136524],[77.0,0.30133,1.138458],[77.25,0.297624,1.140379],[77.5,0.293915,1.142287],[77.75,0.290203,1.144183],[78.0,0.286487,1.146065],[78.25,0.282769,1.147935],[78.5,0.279047,1.149791],[78.75,0.275322,1.151635],[79.0,0.271594,1.153466],[79.25,0.267862,1.155285],[79.5,0.264128,1.15709],[79.75,0.260391,1.158883],[80.0,0.256651,1.160662],[80.25,0.252909,1.16243],[80.5,0.249163,1.164184],[80.75,0.245415,1.165925],[81.0,0.241664,1.167654],[81.25,0.237911,1.16937],[81.5,0.234154,1.171073],[81.75,0.230396,1.172764],[82.0,0.226635,1.174442],[82.25,0.222871,1.176107],[82.5,0.219105,1.17776],[82.75,0.215337,1.179399],[83.0,0.211566,1.181027],[83.25,0.207793,1.182641],[83.5,0.204018,1.184243],[83.75,0.20024,1.185832],[84.0,0.196461,1.187409],[84.25,0.192679,1.188973],[84.5,0.188896,1.190525],[84.75,0.18511,1.192063],[85.0,0.181323,1.19359],[85.25,0.177533,1.195104],[85.5,0.173742,1.196605],[85.75,0.169949,1.198094],[86.0,0.166154,1.19957],[86.25,0.162357,1.201034],[86.5,0.158559,1.202485],[86.75,0.154759,1.203924],[87.0,0.150957,1.20535],[87.25,0.147154,1.206764],[87.5,0.143349,1.208165],[87.75,0.139543,1.209555],[88.0,0.135736,1.210931],[88.25,0.131927,1.212296],[88.5,0.128116,1.213648],[88.75,0.124305,1.214987],[89.0,0.120492,1.216314],[89.25,0.116678,1.217629],[89.5,0.112863,1.218932],[89.75,0.109046,1.220222],[90.0,0.105229,1.2215],[90.25,0.10141,1.222766],[90.5,0.097591,1.22402],[90.75,0.09377,1.225261],[91.0,0.089949,1.22649],[91.25,0.086126,1.227707],[91.5,0.082303,1.228912],[91.75,0.078479,1.230105],[92.0,0.074654,1.231285],[92.25,0.070829,1.232453],[92.5,0.067002,1.233609],[92.75,0.063176,1.234754],[93.0,0.059348,1.235886],[93.25,0.05552,1.237005],[93.5,0.051691,1.238113],[93.75,0.047862,1.239209],[94.0,0.044033,1.240293],[94.25,0.040203,1.241365],[94.5,0.036372,1.242425],[94.75,0.032541,1.243473],[95.0,0.02871,1.244509],[95.25,0.024879,1.245533],[95.5,0.021047,1.246545],[95.75,0.017215,1.247545],[96.0,0.013384,1.248533],[96.25,0.009551,1.24951],[96.5,0.005719,1.250474],[96.75,0.001887,1.251427],[97.0,-0.001945,1.252368],[97.25,-0.005778,1.253297],[97.5,-0.00961,1.254214],[97.75,-0.013442,1.25512],[98.0,-0.017274,1.256014],[98.25,-0.021106,1.256896],[98.5,-0.024937,1.257767],[98.75,-0.028769,1.258625],[99.0,-0.0326,1.259473],[99.25,-0.03643,1.260308],[99.5,-0.040261,1.261132],[99.75,-0.044091,1.261944],[100.0,-0.047921,1.262745],[100.25,-0.05175,1.263534],[100.5,-0.055579,1.264311],[100.75,-0.059407,1.265077],[101.0,-0.063235,1.265832],[101.25,-0.067062,1.266575],[101.5,-0.070889,1.267306],[101.75,-0.074715,1.268026],[102.0,-0.07854,1.268735],[102.25,-0.082364,1.269432],[102.5,-0.086188,1.270118],[102.75,-0.090011,1.270792],[103.0,-0.093833,1.271455],[103.25,-0.097655,1.272107],[103.5,-0.101475,1.272747],[103.75,-0.105295,1.273376],[104.0,-0.109114,1.273994],[104.25,-0.112931,1.2746],[104.5,-0.116748,1.275195],[104.75,-0.120564,1.275779],[105.0,-0.124378,1.276352],[105.25,-0.128192,1.276914],[105.5,-0.132004,1.277464],[105.75,-0.135816,1.278003],[106.0,-0.139626,1.278531],[106.25,-0.143434,1.279048],[106.5,-0.147242,1.279554],[106.75,-0.151048,1.280049],[107.0,-0.154854,1.280533],[107.25,-0.158657,1.281005],[107.5,-0.16246,1.281467],[107.75,-0.166261,1.281918],[108.0,-0.17006,1.282358],[108.25,-0.173858,1.282786],[108.5,-0.177655,1.283204],[108.75,-0.18145,1.283611],[109.0,-0.185243,1.284007],[109.25,-0.189035,1.284392],[109.5,-0.192826,1.284766],[109.75,-0.196614,1.28513],[110.0,-0.200402,1.285483],[110.25,-0.204187,1.285824],[110.5,-0.207971,1.286155],[110.75,-0.211753,1.286476],[111.0,-0.215533,1.286785],[111.25,-0.219311,1.287084],[111.5,-0.223088,1.287372],[111.75,-0.226863,1.28765],[112.0,-0.230635,1.287917],[112.25,-0.234406,1.288173],[112.5,-0.238175,1.288418],[112.75,-0.241943,1.288653],[113.0,-0.245708,1.288878],[113.25,-0.249471,1.289092],[113.5,-0.253232,1.289295],[113.75,-0.256991,1.289488],[114.0,-0.260748,1.28967],[114.25,-0.264502,1.289842],[114.5,-0.268255,1.290003],[114.75,-0.272005,1.290154],[115.0,-0.275754,1.290295],[115.25,-0.2795,1.290425],[115.5,-0.283243,1.290545],[115.75,-0.286985,1.290654],[116.0,-0.290724,1.290753],[116.25,-0.294461,1.290842],[116.5,-0.298196,1.290921],[116.75,-0.301928,1.290989],[117.0,-0.305658,1.291047],[117.25,-0.309385,1.291095],[117.5,-0.31311,1.291132],[117.75,-0.316832,1.29116],[118.0,-0.320552,1.291177],[118.25,-0.32427,1.291184],[118.5,-0.327985,1.291181],[118.75,-0.331697,1.291168],[119.0,-0.335407,1.291145],[119.25,-0.339114,1.291111],[119.5,-0.342818,1.291068],[119.75,-0.34652,1.291015],[120.0,-0.350219,1.290952],[120.25,-0.353916,1.290878],[120.5,-0.357609,1.290795],[120.75,-0.3613,1.290702],[121.0,-0.364989,1.290599],[121.25,-0.368674,1.290486],[121.5,-0.372356,1.290363],[121.75,-0.376036,1.29023],[122.0,-0.379713,1.290088],[122.25,-0.383387,1.289935],[122.5,-0.387058,1.289773],[122.75,-0.390726,1.289601],[123.0,-0.394391,1.28942],[123.25,-0.398054,1.289228],[123.5,-0.401713,1.289027],[123.75,-0.405369,1.288816],[124.0,-0.409022,1.288596],[124.25,-0.412672,1.288366],[124.5,-0.416319,1.288126],[124.75,-0.419963,1.287877],[125.0,-0.423604,1.287618],[125.25,-0.427242,1.287349],[125.5,-0.430876,1.287071],[125.75,-0.434507,1.286784],[126.0,-0.438135,1.286487],[126.25,-0.44176,1.28618],[126.5,-0.445382,1.285864],[126.75,-0.449,1.285539],[127.0,-0.452615,1.285204],[127.25,-0.456227,1.28486],[127.5,-0.459835,1.284506],[127.75,-0.46344,1.284144],[128.0,-0.467042,1.283771],[128.25,-0.47064,1.28339],[128.5,-0.474235,1.282999],[128.75,-0.477827,1.282599],[129.0,-0.481415,1.282189],[129.25,-0.484999,1.281771],[129.5,-0.48858,1.281343],[129.75,-0.492158,1.280906],[130.0,-0.495732,1.28046],[130.25,-0.499302,1.280004],[130.5,-0.502869,1.27954],[130.75,-0.506433,1.279066],[131.0,-0.509992,1.278584],[131.25,-0.513549,1.278092],[131.5,-0.517101,1.277591],[131.75,-0.52065,1.277081],[132.0,-0.524195,1.276562],[132.25,-0.527737,1.276035],[132.5,-0.531274,1.275498],[132.75,-0.534809,1.274952],[133.0,-0.538339,1.274398],[133.25,-0.541865,1.273834],[133.5,-0.545388,1.273262],[133.75,-0.548907,1.27268],[134.0,-0.552422,1.27209],[134.25,-0.555934,1.271491],[134.5,-0.559441,1.270884],[134.75,-0.562945,1.270267],[135.0,-0.566445,1.269642],[135.25,-0.56994,1.269008],[135.5,-0.573432,1.268365],[135.75,-0.57692,1.267714],[136.0,-0.580404,1.267054],[136.25,-0.583885,1.266385],[136.5,-0.587361,1.265708],[136.75,-0.590833,1.265022],[137.0,-0.594301,1.264327],[137.25,-0.597765,1.263624],[137.5,-0.601225,1.262912],[137.75,-0.604681,1.262192],[138.0,-0.608133,1.261463],[138.25,-0.611581,1.260726],[138.5,-0.615024,1.25998],[138.75,-0.618464,1.259226],[139.0,-0.621899,1.258463],[139.25,-0.62533,1.257692],[139.5,-0.628758,1.256913],[139.75,-0.63218,1.256125],[140.0,-0.635599,1.255329],[140.25,-0.639014,1.254524],[140.5,-0.642424,1.253712],[140.75,-0.64583,1.25289],[141.0,-0.649231,1.252061],[141.25,-0.652629,1.251223],[141.5,-0.656022,1.250378],[141.75,-0.659411,1.249523],[142.0,-0.662795,1.248661],[142.25,-0.666176,1.247791],[142.5,-0.669551,1.246912],[142.75,-0.672923,1.246025],[143.0,-0.67629,1.245131],[143.25,-0.679653,1.244228],[143.5,-0.683011,1.243317],[143.75,-0.686365,1.242398],[144.0,-0.689714,1.24147],[144.25,-0.693059,1.240535],[144.5,-0.696399,1.239592],[144.75,-0.699735,1.238641],[145.0,-0.703067,1.237682],[145.25,-0.706394,1.236715],[145.5,-0.709716,1.23574],[145.75,-0.713034,1.234757],[146.0,-0.716348,1.233767],[146.25,-0.719656,1.232768],[146.5,-0.722961,1.231762],[146.75,-0.72626,1.230748],[147.0,-0.729555,1.229726],[147.25,-0.732846,1.228696],[147.5,-0.736132,1.227658],[147.75,-0.739413,1.226613],[148.0,-0.742689,1.22556],[148.25,-0.745961,1.224499],[148.5,-0.749228,1.223431],[148.75,-0.752491,1.222355],[149.0,-0.755749,1.221271],[149.25,-0.759002,1.22018],[149.5,-0.76225,1.219081],[149.75,-0.765493,1.217974],[150.0,-0.768732,1.21686],[150.25,-0.771966,1.215739],[150.5,-0.775196,1.21461],[150.75,-0.77842,1.213473],[151.0,-0.78164,1.212329],[151.25,-0.784855,1.211177],[151.5,-0.788065,1.210018],[151.75,-0.79127,1.208852],[152.0,-0.79447,1.207678],[152.25,-0.797666,1.206496],[152.5,-0.800856,1.205308],[152.75,-0.804042,1.204112],[153.0,-0.807223,1.202908],[153.25,-0.810399,1.201698],[153.5,-0.81357,1.20048],[153.75,-0.816736,1.199255],[154.0,-0.819897,1.198022],[154.25,-0.823053,1.196782],[154.5,-0.826204,1.195535],[154.75,-0.82935,1.194281],[155.0,-0.832492,1.19302],[155.25,-0.835628,1.191751],[155.5,-0.838759,1.190476],[155.75,-0.841885,1.189193],[156.0,-0.845006,1.187903],[156.25,-0.848122,1.186606],[156.5,-0.851233,1.185302],[156.75,-0.854339,1.183991],[157.0,-0.85744,1.182672],[157.25,-0.860536,1.181347],[157.5,-0.863627,1.180015],[157.75,-0.866713,1.178676],[158.0,-0.869793,1.17733],[158.25,-0.872868,1.175977],[158.5,-0.875939,1.174617],[158.75,-0.879004,1.17325],[159.0,-0.882064,1.171876],[159.25,-0.885118,1.170496],[159.5,-0.888168,1.169108],[159.75,-0.891212,1.167714],[160.0,-0.894251,1.166313],[160.25,-0.897285,1.164905],[160.5,-0.900314,1.16349],[160.75,-0.903338,1.162069],[161.0,-0.906356,1.16064],[161.25,-0.909369,1.159205],[161.5,-0.912377,1.157764],[161.75,-0.915379,1.156316],[162.0,-0.918377,1.154861],[162.25,-0.921369,1.153399],[162.5,-0.924355,1.151931],[162.75,-0.927337,1.150456],[163.0,-0.930313,1.148975],[163.25,-0.933283,1.147486],[163.5,-0.936249,1.145992],[163.75,-0.939209,1.144491],[164.0,-0.942163,1.142983],[164.25,-0.945113,1.141469],[164.5,-0.948057,1.139948],[164.75,-0.950995,1.138421],[165.0,-0.953928,1.136888],[165.25,-0.956856,1.135348],[165.5,-0.959779,1.133802],[165.75,-0.962696,1.132249],[166.0,-0.965607,1.13069],[166.25,-0.968513,1.129124],[166.5,-0.971414,1.127552],[166.75,-0.974309,1.125974],[167.0,-0.977199,1.12439],[167.25,-0.980083,1.122799],[167.5,-0.982962,1.121202],[167.75,-0.985835,1.119599],[168.0,-0.988703,1.117989],[168.25,-0.991566,1.116374],[168.5,-0.994422,1.114752],[168.75,-0.997274,1.113124],[169.0,-1.00012,1.111489],[169.25,-1.00296,1.109849],[169.5,-1.005795,1.108202],[169.75,-1.008624,1.10655],[170.0,-1.011447,1.104891],[170.25,-1.014265,1.103226],[170.5,-1.017078,1.101555],[170.75,-1.019885,1.099879],[171.0,-1.022686,1.098196],[171.25,-1.025482,1.096507],[171.5,-1.028272,1.094812],[171.75,-1.031057,1.093111],[172.0,-1.033836,1.091404],[172.25,-1.036609,1.089691],[172.5,-1.039377,1.087973],[172.75,-1.042139,1.086248],[173.0,-1.044895,1.084518],[173.25,-1.047646,1.082782],[173.5,-1.050391,1.081039],[173.75,-1.05313,1.079292],[174.0,-1.055864,1.077538],[174.25,-1.058592,1.075778],[174.5,-1.061314,1.074013],[174.75,-1.064031,1.072242],[175.0,-1.066742,1.070465],[175.25,-1.069447,1.068683],[175.5,-1.072147,1.066895],[175.75,-1.074841,1.065101],[176.0,-1.077529,1.063301],[176.25,-1.080211,1.061496],[176.5,-1.082888,1.059685],[176.75,-1.085559,1.057869],[177.0,-1.088224,1.056047],[177.25,-1.090883,1.05422],[177.5,-1.093537,1.052387],[177.75,-1.096185,1.050549],[178.0,-1.098827,1.048705],[178.25,-1.101463,1.046856],[178.5,-1.104094,1.045002],[178.75,-1.106719,1.043142],[179.0,-1.109338,1.041278],[179.25,-1.111952,1.039408],[179.5,-1.11456,1.037535],[179.75,-1.117164,1.035659],[180.0,-1.119761,1.033812],[180.0,-1.119761,1.033812],[180.25,-1.121965,1.031239],[180.25,-1.121965,1.031239],[180.5,-1.124423,1.028736],[180.5,-1.124423,1.028736],[180.75,-1.126679,1.026077],[181.0,-1.129068,1.023584],[181.25,-1.131382,1.020896],[181.5,-1.133705,1.018396],[181.6,-1.134611,1.017314]],"M":[[170.0,1374345.4,-4019597.1],[170.25,1339496.7,-3919086.3],[170.5,1304681.2,-3818598.1],[170.75,1269897.9,-3718131.5],[171.0,1235146.0,-3617685.7],[171.25,1200424.7,-3517259.8],[171.5,1165733.0,-3416853.2],[171.75,1131070.1,-3316464.9],[171.997481,1096784.0,-3217105.6],[172.237594,1063543.8,-3120719.7],[172.470556,1031316.8,-3027218.7],[172.696576,1000071.2,-2936516.6],[172.915857,969776.4,-2848530.0],[173.128597,940402.6,-2763177.9],[173.33499,911921.2,-2680381.7],[173.535221,884304.5,-2600065.2],[173.729472,857525.7,-2522154.2],[173.917921,831558.8,-2446577.1],[174.100738,806378.8,-2373264.0],[174.278091,781961.3,-2302147.3],[174.45014,758283.0,-2233161.4],[174.617044,735321.0,-2166242.6],[174.778954,713053.3,-2101329.1],[174.936019,691458.7,-2038361.0],[175.088383,670516.5,-1977280.0],[175.236186,650206.7,-1918029.7],[175.379562,630510.1,-1860555.4],[175.518645,611407.9,-1804803.8],[175.653561,592881.9,-1750723.5],[175.784435,574914.7,-1698264.4],[175.911387,557489.1,-1647377.9],[176.034534,540588.7,-1598017.1],[176.15399,524197.6,-1550136.2],[176.269864,508300.2,-1503690.8],[176.382264,492881.6,-1458638.1],[176.491294,477927.2,-1414936.2],[176.597053,463423.1,-1372544.8],[176.69964,449355.4,-1331424.5],[176.799149,435711.1,-1291537.3],[176.895673,422477.3,-1252846.3],[176.9893,409641.6,-1215315.5],[177.080118,397192.0,-1178910.2],[177.168209,385116.7,-1143596.7],[177.253657,373404.5,-1109342.3],[177.33654,362044.4,-1076115.2],[177.416934,351025.8,-1043884.6],[177.494914,340338.4,-1012620.7],[177.570553,329972.1,-982294.5],[177.64392,319917.4,-952877.8],[177.715084,310164.8,-924343.4],[177.784111,300705.2,-896664.9],[177.851063,291529.7,-869816.5],[177.916005,282629.9,-843773.5],[177.978995,273997.5,-818511.6],[178.040093,265624.3,-794007.4],[178.099354,257502.5,-770238.2],[178.156835,249624.7,-747181.9],[178.212588,241983.4,-724817.3],[178.266665,234571.6,-703123.5],[178.319117,227382.3,-682080.4],[178.369992,220408.9,-661668.5],[178.419337,213644.8,-641868.9],[178.467198,207083.8,-622663.1],[178.513621,200719.8,-604033.5],[178.558647,194546.8,-585962.7],[178.602318,188559.1,-568434.0],[178.644676,182751.2,-551431.1],[178.68576,177117.6,-534938.2],[178.725608,171653.0,-518940.0],[178.764256,166352.5,-503421.7],[178.801742,161211.1,-488368.9],[178.8381,156224.0,-473767.6],[178.873363,151386.6,-459604.4],[178.907564,146694.3,-445865.9],[178.940736,142142.9,-432539.6],[178.972909,137728.1,-419613.0],[179.004113,133445.7,-407074.2],[179.034378,129291.9,-394911.5],[179.063731,125262.7,-383113.6],[179.092199,121354.5,-371669.6],[179.11981,117563.5,-360568.9],[179.146589,113886.3,-349801.1],[179.172561,110319.4,-339356.4],[179.19775,106859.6,-329224.9],[179.22218,103503.6,-319397.4],[179.245873,100248.3,-309864.6],[179.268851,97090.7,-300617.7],[179.291137,94027.8,-291648.2],[179.31275,91056.9,-282947.7],[179.333711,88175.1,-274508.2],[179.35404,85379.8,-266321.8],[179.373755,82668.3,-258381.0],[179.392875,80038.3,-250678.3],[179.411418,77487.1,-243206.7],[179.429401,75012.5,-235959.1],[179.446841,72612.2,-228928.9],[179.463754,70283.9,-222109.6],[179.480156,68025.5,-215494.7],[179.496062,65834.8,-209078.3],[179.511487,63709.9,-202854.2],[179.526446,61648.8,-196816.9],[179.540953,59649.5,-190960.5],[179.555021,57710.2,-185279.8],[179.568663,55829.2,-179769.5],[179.581892,54004.5,-174424.3],[179.594721,52234.7,-169239.5],[179.607162,50517.9,-164210.1],[179.619225,48852.7,-159331.5],[179.630923,47237.5,-154599.2],[179.642267,45670.7,-150008.7],[179.653267,44151.0,-145555.9],[179.663933,42676.9,-141236.6],[179.674276,41247.1,-137046.7],[179.684304,39860.1,-132982.5],[179.694029,38514.9,-129040.1],[179.703458,37210.0,-125215.8],[179.712601,35944.2,-121506.2],[179.721466,34716.5,-117907.7],[179.730062,33525.7,-114417.1],[179.738397,32370.6,-111031.1],[179.746477,31250.2,-107746.5],[179.754313,30163.4,-104560.3],[179.761909,29109.3,-101469.6],[179.769274,28086.8,-98471.5],[179.776415,27095.1,-95563.2],[179.783339,26133.1,-92742.0],[179.790051,25200.0,-90005.3],[179.796559,24295.0,-87350.5],[179.802868,23417.2,-84775.3],[179.808984,22565.7,-82277.1],[179.814914,21739.9,-79853.7],[179.820662,20938.8,-77502.8],[179.826235,20161.9,-75222.3],[179.831637,19408.2,-73010.1],[179.836874,18677.3,-70864.0],[179.841951,17968.3,-68782.1],[179.846872,17280.7,-66762.4],[179.851642,16613.7,-64803.2],[179.856266,15966.8,-62902.5],[179.860749,15339.4,-61058.7],[179.865093,14730.8,-59269.9],[179.869304,14140.6,-57534.6],[179.873386,13568.1,-55851.1],[179.877343,13012.9,-54217.8],[179.881177,12474.4,-52633.3],[179.884894,11952.1,-51096.1],[179.888496,11445.6,-49604.8],[179.891987,10954.3,-48157.9],[179.89537,10477.8,-46754.2],[179.898649,10015.7,-45392.2],[179.901827,9567.6,-44070.9],[179.904907,9132.9,-42788.9],[179.907891,8711.4,-41545.0],[179.910783,8302.7,-40338.2],[179.913586,7906.2,-39167.2],[179.916302,7521.8,-38031.0],[179.918933,7148.9,-36928.6],[179.921483,6787.4,-35858.9],[179.923954,6436.8,-34820.9],[179.926348,6096.8,-33813.6],[179.928668,5767.1,-32836.2],[179.930916,5447.4,-31887.8],[179.933094,5137.4,-30967.4],[179.935204,4836.8,-30074.1],[179.937248,4545.3,-29207.3],[179.939229,4262.7,-28366.0],[179.941148,3988.7,-27549.5],[179.943007,3723.0,-26757.0],[179.944808,3465.4,-25987.9],[179.946553,3215.6,-25241.3],[179.948243,2973.5,-24516.6],[179.94988,2738.8,-23813.1],[179.951467,2511.2,-23130.2],[179.953003,2290.6,-22467.3],[179.954492,2076.8,-21823.7],[179.955934,1869.5,-21198.8],[179.957331,1668.6,-20592.1],[179.958684,1473.9,-20003.0],[179.959995,1285.1,-19430.9],[179.961265,1102.2,-18875.4],[179.962495,924.9,-18335.9],[179.963687,753.1,-17811.9],[179.964841,586.6,-17302.9],[179.965959,425.3,-16808.6],[179.967042,269.0,-16328.3],[179.968092,117.6,-15861.7],[179.969108,-29.2,-15408.3],[179.970093,-171.3,-14967.8],[179.971047,-309.0,-14539.7],[179.971971,-442.3,-14123.7],[179.972867,-571.5,-13719.3],[179.973735,-696.6,-13326.1],[179.974575,-817.8,-12943.9],[179.97539,-935.1,-12572.3],[179.97618,-1048.6,-12211.0],[179.976945,-1158.6,-11859.5],[179.977686,-1265.1,-11517.6],[179.978405,-1368.1,-11185.0],[179.979101,-1467.8,-10861.4],[179.979776,-1564.3,-10546.5],[179.980431,-1657.7,-10240.0],[179.981065,-1748.0,-9941.6],[179.981681,-1835.4,-9651.1],[179.982278,-1919.9,-9368.2],[179.982856,-2001.6,-9092.7],[179.983418,-2080.7,-8824.3],[179.983962,-2157.1,-8562.7],[179.984491,-2230.9,-8307.8],[179.985004,-2302.3,-8059.2],[179.985502,-2371.2,-7816.9],[179.985985,-2437.8,-7580.6],[179.986454,-2502.2,-7350.1],[179.98691,-2564.3,-7125.1],[179.987353,-2624.3,-6905.5],[179.987783,-2682.2,-6691.1],[179.988201,-2738.0,-6481.7],[179.988608,-2791.9,-6277.2],[179.989003,-2843.8,-6077.3],[179.989387,-2893.9,-5881.9],[179.989761,-2942.2,-5690.9],[179.990126,-2988.7,-5504.0],[179.99048,-3033.5,-5321.1],[179.990825,-3076.6,-5142.1],[179.991162,-3118.0,-4966.8],[179.99149,-3157.9,-4795.1],[179.991809,-3196.3,-4626.8],[179.992121,-3233.1,-4461.8],[179.992426,-3268.5,-4300.0],[179.992723,-3302.4,-4141.3],[179.993013,-3334.9,-3985.4],[179.993297,-3366.1,-3832.4],[179.993575,-3396.0,-3682.0],[179.993846,-3424.6,-3534.2],[179.994112,-3451.9,-3388.8],[179.994372,-3478.0,-3245.8],[179.994627,-3502.9,-3105.0],[179.994877,-3526.6,-2966.4],[179.995122,-3549.1,-2829.7],[179.995363,-3570.6,-2695.0],[179.9956,-3590.9,-2562.2],[179.995832,-3610.2,-2431.0],[179.996061,-3628.4,-2301.6],[179.996286,-3645.6,-2173.6],[179.996508,-3661.7,-2047.1],[179.996727,-3676.9,-1922.1],[179.996942,-3691.1,-1798.2],[179.997155,-3704.4,-1675.6],[179.997366,-3716.7,-1554.2],[179.997574,-3728.0,-1433.7],[179.99778,-3738.5,-1314.2],[179.997983,-3748.0,-1195.6],[179.998185,-3756.7,-1077.8],[179.998386,-3764.4,-960.8],[179.998585,-3771.4,-844.3],[179.998782,-3777.4,-728.5],[179.998979,-3782.6,-613.1],[179.999174,-3786.9,-498.2],[179.999369,-3790.4,-383.6],[179.999563,-3793.1,-269.3],[179.999757,-3794.9,-155.3],[179.99995,-3795.9,-41.3],[180.000144,-3795.9,42.0],[180.000446,-3794.3,155.9],[180.000749,-3790.7,269.7],[180.001052,-3785.0,383.5],[180.001356,-3777.2,497.3],[180.00166,-3767.5,611.2],[180.001966,-3755.7,725.0],[180.002272,-3741.8,838.8],[180.00258,-3725.9,952.6],[180.002889,-3707.9,1066.5],[180.003199,-3687.9,1180.4],[180.003512,-3665.7,1294.3],[180.003826,-3641.5,1408.2],[180.004143,-3615.1,1522.1],[180.004462,-3586.6,1636.1],[180.004783,-3555.9,1750.1],[180.005107,-3523.1,1864.2],[180.005434,-3488.0,1978.3],[180.005765,-3450.8,2092.4],[180.006099,-3411.3,2206.6],[180.006436,-3369.5,2320.9],[180.006777,-3325.4,2435.1],[180.007122,-3279.0,2549.4],[180.007472,-3230.3,2663.8],[180.007826,-3179.2,2778.2],[180.008185,-3125.6,2892.6],[180.008549,-3069.6,3007.0],[180.008918,-3011.2,3121.5],[180.009293,-2950.2,3236.0],[180.009673,-2886.6,3350.5],[180.01006,-2820.4,3465.0],[180.010453,-2751.6,3579.5],[180.010853,-2680.1,3694.0],[180.01126,-2605.8,3808.5],[180.011674,-2528.8,3922.9],[180.012096,-2448.9,4037.3],[180.012526,-2366.2,4151.7],[180.012964,-2280.5,4265.9],[180.013412,-2191.8,4380.1],[180.013868,-2100.1,4494.1],[180.014334,-2005.2,4608.0],[180.01481,-1907.2,4721.7],[180.015296,-1806.0,4835.2],[180.015793,-1701.5,4948.6],[180.016302,-1593.6,5061.7],[180.016822,-1482.3,5174.5],[180.017354,-1367.6,5287.0],[180.0179,-1249.3,5399.2],[180.018459,-1127.3,5511.0],[180.019031,-1001.7,5622.4],[180.019619,-872.2,5733.3],[180.020221,-739.0,5843.8],[180.02084,-601.7,5953.6],[180.021474,-460.5,6062.9],[180.022126,-315.2,6171.5],[180.022796,-165.7,6279.4],[180.023485,-12.0,6386.5],[180.024192,146.1,6492.8],[180.024921,308.7,6598.1],[180.02567,475.8,6702.4],[180.026441,647.5,6805.7],[180.027236,823.9,6907.8],[180.028054,1005.1,7008.7],[180.028897,1191.2,7108.2],[180.029767,1382.3,7206.3],[180.030663,1578.5,7302.9],[180.031589,1780.0,7397.8],[180.032543,1986.7,7490.9],[180.033529,2198.8,7582.1],[180.034547,2416.4,7671.3],[180.035599,2639.6,7758.3],[180.036686,2868.5,7843.0],[180.03781,3103.2,7925.2],[180.038972,3343.8,8004.8],[180.040174,3590.5,8081.5],[180.041419,3843.2,8155.3],[180.042708,4102.1,8225.8],[180.044042,4367.3,8293.0],[180.045425,4638.8,8356.5],[180.046858,4916.9,8416.2],[180.048344,5201.5,8471.7],[180.049885,5492.7,8522.9],[180.051484,5790.6,8569.5],[180.053144,6095.3,8611.1],[180.054867,6406.8,8647.5],[180.056656,6725.2,8678.3],[180.058516,7050.6,8703.2],[180.060449,7382.9,8721.9],[180.062459,7722.2,8733.9],[180.06455,8068.4,8738.8],[180.066726,8421.6,8736.2],[180.068992,8781.7,8725.6],[180.071351,9148.7,8706.6],[180.073809,9522.5,8678.6],[180.076371,9903.0,8641.1],[180.079043,10289.9,8593.5],[180.08183,10683.2,8535.1],[180.084738,11082.6,8465.4],[180.087775,11487.8,8383.6],[180.090947,11898.4,8289.0],[180.094262,12314.1,8180.7],[180.097728,12734.4,8058.1],[180.101352,13158.7,7920.2],[180.105144,13586.4,7766.0],[180.109114,14016.5,7594.7],[180.11327,14448.3,7405.2],[180.117624,14880.6,7196.4],[180.122187,15312.1,6967.3],[180.126969,15741.5,6716.7],[180.131982,16166.9,6443.5],[180.137237,16586.5,6146.5],[180.142747,16997.9,5824.7],[180.148521,17398.6,5477.0],[180.15457,17785.6,5102.4],[180.160901,18155.5,4700.2],[180.167521,18504.5,4270.0],[180.17443,18828.4,3811.6],[180.181626,19122.6,3325.5],[180.189099,19382.3,2812.8],[180.196829,19602.6,2275.3],[180.20479,19778.4,1715.9],[180.212943,19905.4,1138.5],[180.221238,19979.8,547.8],[180.229618,19999.1,-50.4],[180.238018,19962.0,-650.0],[180.246373,19869.1,-1244.4],[180.254617,19722.3,-1827.6],[180.262695,19525.0,-2394.1],[180.270557,19281.5,-2939.1],[180.278167,18997.0,-3459.2],[180.285498,18676.6,-3951.8],[180.292535,18325.8,-4415.5],[180.29927,17949.4,-4849.5],[180.305703,17552.1,-5253.9],[180.311837,17138.0,-5628.9],[180.317681,16711.0,-5975.5],[180.323244,16274.0,-6294.6],[180.328539,15830.0,-6587.5],[180.333578,15381.4,-6855.3],[180.338373,14930.2,-7099.3],[180.342938,14478.1,-7320.9],[180.347284,14026.6,-7521.3],[180.351423,13577.1,-7701.7],[180.355368,13130.6,-7863.2],[180.359129,12687.9,-8007.1],[180.362715,12249.9,-8134.3],[180.366138,11817.1,-8246.0],[180.369406,11390.2,-8342.9],[180.372527,10969.5,-8426.0],[180.375509,10555.4,-8496.2],[180.378361,10148.2,-8554.3],[180.381089,9748.1,-8600.9],[180.3837,9355.3,-8636.8],[180.3862,8970.0,-8662.6],[180.388594,8592.2,-8679.0],[180.390889,8222.0,-8686.5],[180.39309,7859.4,-8685.7],[180.395201,7504.5,-8677.0],[180.397226,7157.3,-8661.0],[180.399171,6817.7,-8638.1],[180.401039,6485.7,-8608.7],[180.402834,6161.3,-8573.3],[180.404559,5844.3,-8532.1],[180.406219,5534.7,-8485.6],[180.407815,5232.4,-8434.1],[180.409352,4937.4,-8377.9],[180.410831,4649.5,-8317.3],[180.412256,4368.6,-8252.5],[180.41363,4094.6,-8183.9],[180.414954,3827.4,-8111.7],[180.41623,3567.0,-8036.0],[180.417462,3313.1,-7957.2],[180.418651,3065.7,-7875.5],[180.419799,2824.6,-7790.9],[180.420907,2589.8,-7703.8],[180.421979,2361.1,-7614.2],[180.423014,2138.4,-7522.4],[180.424016,1921.6,-7428.5],[180.424984,1710.6,-7332.6],[180.425922,1505.2,-7234.9],[180.426829,1305.4,-7135.6],[180.427709,1111.0,-7034.6],[180.42856,921.9,-6932.3],[180.429386,738.0,-6828.5],[180.430187,559.2,-6723.5],[180.430963,385.4,-6617.4],[180.431717,216.5,-6510.2],[180.432449,52.3,-6402.1],[180.43316,-107.2,-6293.0],[180.433851,-262.0,-6183.2],[180.434522,-412.4,-6072.5],[180.435175,-558.5,-5961.2],[180.435811,-700.2,-5849.3],[180.436429,-837.7,-5736.8],[180.437031,-971.1,-5623.8],[180.437618,-1100.5,-5510.4],[180.43819,-1226.0,-5396.5],[180.438747,-1347.6,-5282.3],[180.439291,-1465.4,-5167.7],[180.439822,-1579.5,-5052.9],[180.44034,-1690.0,-4937.8],[180.440846,-1797.0,-4822.5],[180.441341,-1900.4,-4707.0],[180.441825,-2000.5,-4591.4],[180.442298,-2097.3,-4475.6],[180.442761,-2190.8,-4359.8],[180.443215,-2281.1,-4243.8],[180.443659,-2368.2,-4127.8],[180.444095,-2452.3,-4011.8],[180.444522,-2533.4,-3895.7],[180.444941,-2611.5,-3779.6],[180.445352,-2686.7,-3663.5],[180.445756,-2759.0,-3547.5],[180.446153,-2828.5,-3431.5],[180.446543,-2895.3,-3315.5],[180.446926,-2959.4,-3199.6],[180.447304,-3020.8,-3083.7],[180.447676,-3079.6,-2967.9],[180.448042,-3135.9,-2852.2],[180.448404,-3189.6,-2736.6],[180.44876,-3240.8,-2621.0],[180.449111,-3289.5,-2505.5],[180.449458,-3335.9,-2390.2],[180.449801,-3379.8,-2274.9],[180.45014,-3421.4,-2159.7],[180.450475,-3460.7,-2044.6],[180.450807,-3497.7,-1929.6],[180.451135,-3532.4,-1814.6],[180.451461,-3564.8,-1699.8],[180.451783,-3595.1,-1585.1],[180.452103,-3623.1,-1470.4],[180.45242,-3649.0,-1355.8],[180.452735,-3672.8,-1241.3],[180.453048,-3694.4,-1126.9],[180.453359,-3713.8,-1012.6],[180.453669,-3731.2,-898.3],[180.453977,-3746.5,-784.1],[180.454284,-3759.7,-669.9],[180.454589,-3770.8,-555.8],[180.454894,-3779.9,-441.8],[180.455198,-3786.9,-327.8],[180.455501,-3791.9,-213.9],[180.455804,-3794.9,-99.9],[180.456107,-3795.8,13.9],[180.456409,-3794.7,127.8],[180.456712,-3791.5,241.6],[180.457015,-3786.3,355.5],[180.457319,-3779.1,469.3],[180.457623,-3769.9,583.1],[180.457928,-3758.6,696.9],[180.458234,-3745.2,810.7],[180.458541,-3729.8,924.5],[180.45885,-3712.4,1038.4],[180.45916,-3692.8,1152.2],[180.459472,-3671.2,1266.1],[180.459786,-3647.5,1380.0],[180.460102,-3621.6,1494.0],[180.46042,-3593.6,1608.0],[180.460741,-3563.5,1722.0],[180.461064,-3531.2,1836.0],[180.461391,-3496.7,1950.1],[180.46172,-3460.0,2064.2],[180.462053,-3421.0,2178.4],[180.46239,-3379.8,2292.6],[180.46273,-3336.3,2406.9],[180.463074,-3290.5,2521.1],[180.463422,-3242.4,2635.5],[180.463775,-3191.9,2749.9],[180.464133,-3138.9,2864.3],[180.464496,-3083.5,2978.7],[180.464863,-3025.7,3093.2],[180.465237,-2965.3,3207.7],[180.465616,-2902.4,3322.2],[180.466001,-2836.9,3436.7],[180.466392,-2768.7,3551.2],[180.466791,-2697.8,3665.7],[180.467196,-2624.3,3780.1],[180.467608,-2547.9,3894.6],[180.468028,-2468.8,4009.0],[180.468456,-2386.7,4123.3],[180.468892,-2301.8,4237.6],[180.469337,-2213.8,4351.8],[180.469791,-2122.9,4465.8],[180.470255,-2028.8,4579.7],[180.470728,-1931.6,4693.5],[180.471212,-1831.2,4807.1],[180.471706,-1727.5,4920.5],[180.472212,-1620.5,5033.6],[180.472729,-1510.1,5146.5],[180.473258,-1396.2,5259.1],[180.473801,-1278.7,5371.4],[180.474356,-1157.7,5483.3],[180.474925,-1033.0,5594.8],[180.475509,-904.5,5705.8],[180.476108,-772.2,5816.4],[180.476722,-635.9,5926.4],[180.477352,-495.7,6035.8],[180.478,-351.4,6144.6],[180.478665,-203.0,6252.7],[180.479349,-50.3,6360.0],[180.480052,106.7,6466.5],[180.480775,268.2,6572.0],[180.481519,434.1,6676.6],[180.482285,604.6,6780.2],[180.483074,779.9,6882.6],[180.483886,959.9,6983.8],[180.484723,1144.8,7083.7],[180.485586,1334.6,7182.1],[180.486476,1529.6,7279.1],[180.487394,1729.7,7374.4],[180.488341,1935.1,7468.0],[180.489319,2145.9,7559.7],[180.490329,2362.1,7649.4],[180.491372,2583.9,7736.9],[180.49245,2811.4,7822.2],[180.493564,3044.7,7905.1],[180.494717,3283.8,7985.3],[180.49591,3528.9,8062.8],[180.497144,3780.1,8137.3],[180.498421,4037.5,8208.7],[180.499744,4301.1,8276.7],[180.501115,4571.1,8341.1],[180.502535,4847.5,8401.8],[180.504008,5130.5,8458.4],[180.505535,5420.0,8510.7],[180.507119,5716.3,8558.4],[180.508764,6019.3,8601.3],[180.510471,6329.2,8639.0],[180.512244,6645.9,8671.3],[180.514086,6969.5,8697.7],[180.516001,7300.1,8717.9],[180.517991,7637.6,8731.6],[180.520062,7982.1,8738.3],[180.522217,8333.6,8737.6],[180.524459,8692.1,8729.1],[180.526795,9057.4,8712.2],[180.529228,9429.5,8686.5],[180.531764,9808.3,8651.4],[180.534408,10193.6,8606.4],[180.537166,10585.4,8550.7],[180.540044,10983.3,8483.9],[180.543049,11387.1,8405.2],[180.546187,11796.4,8313.8],[180.549466,12210.9,8209.0],[180.552893,12630.2,8090.0],[180.556478,13053.6,7956.0],[180.560227,13480.4,7805.9],[180.564152,13910.1,7638.9],[180.568262,14341.5,7454.0],[180.572566,14773.8,7250.1],[180.577076,15205.7,7026.2],[180.581803,15635.7,6781.0],[180.586758,16062.3,6513.5],[180.591953,16483.6,6222.5],[180.597399,16897.2,5907.0],[180.603107,17300.9,5565.7],[180.609087,17691.5,5197.9],[180.615348,18066.0,4802.6],[180.621897,18420.5,4379.3],[180.628735,18751.1,3927.9],[180.635861,19053.1,3448.6],[180.643267,19321.8,2942.3],[180.650936,19552.3,2410.7],[180.658844,19739.5,1856.4],[180.666954,19879.0,1283.0],[180.675219,19966.7,695.1],[180.683584,19999.7,98.1],[180.691986,19976.6,-501.7],[180.700358,19897.3,-1098.0],[180.708636,19763.6,-1684.6],[180.71676,19578.3,-2255.6],[180.724679,19345.8,-2806.3],[180.732354,19070.9,-3332.8],[180.739756,18758.9,-3832.3],[180.746867,18415.1,-4303.3],[180.753677,18044.5,-4744.7],[180.760184,17652.0,-5156.3],[180.766391,17241.7,-5538.5],[180.772306,16817.5,-5892.0],[180.777938,16382.7,-6217.8],[180.783297,15940.2,-6517.0],[180.788398,15492.6,-6790.9],[180.793252,15041.8,-7040.7],[180.797872,14589.8,-7267.7],[180.802271,14138.1,-7473.2],[180.806461,13688.0,-7658.4],[180.810452,13240.6,-7824.5],[180.814257,12796.9,-7972.6],[180.817886,12357.7,-8103.9],[180.821348,11923.6,-8219.3],[180.824653,11495.2,-8319.7],[180.827809,11072.9,-8406.2],[180.830825,10657.1,-8479.5],[180.833709,10248.2,-8540.5],[180.836466,9846.4,-8589.9],[180.839105,9451.8,-8628.4],[180.841632,9064.6,-8656.6],[180.844052,8684.9,-8675.3],[180.846371,8312.8,-8684.9],[180.848594,7948.4,-8686.1],[180.850727,7591.6,-8679.3],[180.852773,7242.5,-8665.1],[180.854737,6901.1,-8643.9],[180.856624,6567.2,-8616.1],[180.858436,6240.9,-8582.1],[180.860179,5922.1,-8542.3],[180.861854,5610.7,-8497.1],[180.863466,5306.6,-8446.9],[180.865017,5009.8,-8391.8],[180.86651,4720.1,-8332.2],[180.867948,4437.5,-8268.5],[180.869334,4161.9,-8200.8],[180.87067,3893.0,-8129.4],[180.871958,3630.9,-8054.6],[180.8732,3375.4,-7976.6],[180.874399,3126.5,-7895.5],[180.875557,2883.9,-7811.7],[180.876675,2647.5,-7725.1],[180.877756,2417.3,-7636.2],[180.8788,2193.2,-7544.9],[180.879809,1974.9,-7451.5],[180.880786,1762.5,-7356.1],[180.881731,1555.7,-7258.9],[180.882646,1354.5,-7160.0],[180.883532,1158.8,-7059.4],[180.88439,968.4,-6957.4],[180.885222,783.2,-6854.0],[180.886029,603.2,-6749.3],[180.886811,428.2,-6643.5],[180.887571,258.0,-6536.5],[180.888308,92.7,-6428.6],[180.889024,-67.9,-6319.8],[180.889719,-223.9,-6210.1],[180.890396,-375.4,-6099.7],[180.891053,-522.5,-5988.6],[180.891693,-665.2,-5876.8],[180.892315,-803.8,-5764.5],[180.892921,-938.2,-5651.6],[180.893512,-1068.6,-5538.3],[180.894087,-1195.0,-5424.5],[180.894648,-1317.5,-5310.4],[180.895195,-1436.3,-5195.9],[180.895729,-1551.3,-5081.2],[180.89625,-1662.7,-4966.1],[180.896759,-1770.5,-4850.9],[180.897257,-1874.9,-4735.5],[180.897743,-1975.8,-4619.9],[180.898219,-2073.4,-4504.2],[180.898685,-2167.7,-4388.3],[180.89914,-2258.7,-4272.4],[180.899587,-2346.7,-4156.4],[180.900025,-2431.5,-4040.4],[180.900454,-2513.3,-3924.3],[180.900874,-2592.1,-3808.2],[180.901288,-2668.0,-3692.2],[180.901693,-2741.1,-3576.1],[180.902092,-2811.3,-3460.1],[180.902483,-2878.8,-3344.1],[180.902869,-2943.5,-3228.2],[180.903248,-3005.6,-3112.3],[180.903621,-3065.0,-2996.5],[180.903989,-3121.9,-2880.8],[180.904351,-3176.2,-2765.2],[180.904709,-3228.1,-2649.6],[180.905061,-3277.4,-2534.1],[180.905409,-3324.3,-2418.7],[180.905753,-3368.9,-2303.4],[180.906093,-3411.1,-2188.2],[180.906429,-3450.9,-2073.1],[180.906762,-3488.5,-1958.0],[180.907091,-3523.7,-1843.1],[180.907417,-3556.7,-1728.3],[180.90774,-3587.5,-1613.5],[180.90806,-3616.1,-1498.8],[180.908378,-3642.6,-1384.2],[180.908694,-3666.8,-1269.7],[180.909007,-3689.0,-1155.3],[180.909319,-3709.0,-1041.0],[180.909628,-3726.8,-926.7],[180.909937,-3742.6,-812.5],[180.910244,-3756.4,-698.3],[180.91055,-3768.0,-584.2],[180.910854,-3777.6,-470.2],[180.911158,-3785.2,-356.2],[180.911462,-3790.7,-242.2],[180.911765,-3794.1,-128.3],[180.912067,-3795.5,-14.4],[180.91237,-3794.9,99.5],[180.912673,-3792.3,213.3],[180.912976,-3787.6,327.1],[180.913279,-3780.9,440.9],[180.913583,-3772.2,554.7],[180.913888,-3761.4,668.5],[180.914194,-3748.5,782.3],[180.914501,-3733.7,896.2],[180.914809,-3716.7,1010.0],[180.915119,-3697.7,1123.8],[180.91543,-3676.6,1237.7],[180.915743,-3653.4,1351.6],[180.916059,-3628.1,1465.5],[180.916376,-3600.6,1579.5],[180.916697,-3571.0,1693.5],[180.917019,-3539.3,1807.5],[180.917345,-3505.3,1921.6],[180.917674,-3469.2,2035.7],[180.918006,-3430.8,2149.9],[180.918341,-3390.1,2264.1],[180.91868,-3347.2,2378.3],[180.919024,-3302.0,2492.6],[180.919371,-3254.4,2606.9],[180.919723,-3204.5,2721.3],[180.920079,-3152.2,2835.6],[180.92044,-3097.4,2950.1],[180.920807,-3040.2,3064.5],[180.921179,-2980.4,3179.0],[180.921556,-2918.2,3293.5],[180.92194,-2853.3,3408.0],[180.92233,-2785.8,3522.5],[180.922726,-2715.6,3637.0],[180.92313,-2642.7,3751.5],[180.92354,-2567.1,3865.9],[180.923958,-2488.7,3980.4],[180.924384,-2407.3,4094.7],[180.924818,-2323.1,4209.0],[180.925261,-2235.9,4323.2],[180.925712,-2145.7,4437.3],[180.926174,-2052.5,4551.2],[180.926644,-1956.1,4665.0],[180.927125,-1856.5,4778.7],[180.927617,-1753.6,4892.1],[180.92812,-1647.4,5005.3],[180.928634,-1537.8,5118.3],[180.92916,-1424.8,5230.9],[180.929699,-1308.3,5343.3],[180.930251,-1188.2,5455.3],[180.930817,-1064.4,5566.9],[180.931397,-936.8,5678.1],[180.931992,-805.5,5788.7],[180.932602,-670.3,5898.9],[180.933229,-531.0,6008.5],[180.933872,-387.8,6117.4],[180.934533,-240.4,6225.7],[180.935212,-88.8,6333.2],[180.93591,67.2,6439.9],[180.936628,227.5,6545.7],[180.937367,392.3,6650.5],[180.938127,561.7,6754.3],[180.93891,735.7,6857.1],[180.939716,914.5,6958.6],[180.940547,1098.2,7058.8],[180.941403,1286.8,7157.6],[180.942286,1480.5,7254.9],[180.943197,1679.3,7350.7],[180.944137,1883.3,7444.7],[180.945107,2092.7,7536.9],[180.946108,2307.6,7627.1],[180.947143,2528.0,7715.2],[180.948212,2754.1,7801.1],[180.949318,2985.9,7884.6],[180.950461,3223.5,7965.5],[180.951643,3467.1,8043.7],[180.952866,3716.8,8119.0],[180.954133,3972.6,8191.1],[180.955444,4234.7,8260.0],[180.956803,4503.0,8325.4],[180.958211,4777.9,8387.0],[180.95967,5059.2,8444.6],[180.961183,5347.1,8498.0],[180.962753,5641.7,8546.9],[180.964382,5943.0,8591.1],[180.966073,6251.1,8630.1],[180.96783,6566.1,8663.8],[180.969654,6888.0,8691.7],[180.97155,7216.8,8713.5],[180.973522,7552.6,8728.9],[180.975572,7895.4,8737.4],[180.977705,8245.2,8738.6],[180.979926,8601.9,8732.1],[180.982238,8965.5,8717.4],[180.984646,9335.9,8693.9],[180.987156,9713.0,8661.2],[180.989773,10096.8,8618.7],[180.992502,10487.0,8565.8],[180.995349,10883.3,8501.8],[180.998322,11285.7,8426.2],[181.001426,11693.7,8338.0],[181.004669,12107.0,8236.7],[181.008058,12525.1,8121.3],[181.011603,12947.5,7991.1],[181.015311,13373.6,7845.2],[181.019191,13802.6,7682.5],[181.023254,14233.7,7502.2],[181.027509,14665.9,7303.2],[181.031966,15098.0,7084.3],[181.036638,15528.7,6844.6],[181.041535,15956.3,6582.8],[181.046669,16379.1,6297.8],[181.052052,16794.9,5988.5],[181.057693,17201.3,5653.7],[181.063605,17595.5,5292.6],[181.069796,17974.4,4904.2],[181.076272,18334.3,4488.0],[181.083038,18671.2,4043.6],[181.090093,18980.8,3571.2],[181.097431,19258.3,3071.5],[181.105037,19498.8,2546.0],[181.112889,19697.3,1997.1],[181.120952,19849.1,1428.0],[181.129184,19950.0,843.3],[181.13753,19996.9,248.0],[181.14593,19987.8,-351.7],[181.154316,19922.5,-949.5],[181.162623,19802.1,-1539.0],[181.170791,19629.3,-2114.4],[181.178766,19408.1,-2670.6],[181.186505,19143.3,-3203.4],[181.193977,18840.0,-3709.9],[181.201162,18503.6,-4188.1],[181.208047,18139.3,-4636.9],[181.21463,17751.8,-5055.9],[181.220911,17345.6,-5445.4],[181.226898,16924.5,-5806.0],[181.232599,16492.1,-6138.6],[181.238026,16051.3,-6444.3],[181.24319,15604.7,-6724.4],[181.248104,15154.5,-6980.0],[181.252781,14702.6,-7212.6],[181.257234,14250.7,-7423.3],[181.261475,13800.1,-7613.5],[181.265514,13352.0,-7784.3],[181.269365,12907.3,-7936.8],[181.273036,12466.9,-8072.1],[181.276539,12031.5,-8191.4],[181.279882,11601.6,-8295.5],[181.283075,11177.8,-8385.4],[181.286125,10760.4,-8461.9],[181.289041,10349.7,-8525.9],[181.291829,9946.1,-8578.1],[181.294497,9549.7,-8619.2],[181.297051,9160.6,-8650.0],[181.299497,8779.1,-8671.0],[181.30184,8405.1,-8682.8],[181.304087,8038.8,-8686.1],[181.306241,7680.1,-8681.3],[181.308309,7329.1,-8668.9],[181.310293,6985.7,-8649.3],[181.312198,6650.0,-8623.1],[181.314029,6321.8,-8590.7],[181.315788,6001.1,-8552.3],[181.31748,5687.9,-8508.5],[181.319107,5382.0,-8459.4],[181.320673,5083.4,-8405.5],[181.32218,4792.0,-8347.1],[181.323632,4507.6,-8284.3],[181.32503,4230.2,-8217.6],[181.326378,3959.7,-8147.2],[181.327678,3696.0,-8073.2],[181.328932,3438.8,-7996.0],[181.330142,3188.2,-7915.6],[181.331309,2944.1,-7832.5],[181.332437,2706.2,-7746.6],[181.333527,2474.5,-7658.2],[181.33458,2248.8,-7567.6],[181.335598,2029.1,-7474.7],[181.336582,1815.2,-7379.8],[181.337535,1607.1,-7283.0],[181.338457,1404.5,-7184.5],[181.33935,1207.4,-7084.3],[181.340215,1015.7,-6982.7],[181.341054,829.3,-6879.6],[181.341867,647.9,-6775.3],[181.342655,471.7,-6669.7],[181.34342,300.3,-6563.1],[181.344163,133.9,-6455.4],[181.344884,-27.9,-6346.8],[181.345584,-185.1,-6237.4],[181.346265,-337.7,-6127.1],[181.346927,-485.9,-6016.2],[181.347571,-629.7,-5904.6],[181.348198,-769.3,-5792.4],[181.348808,-904.7,-5679.6],[181.349402,-1036.1,-5566.4],[181.349981,-1163.5,-5452.8],[181.350545,-1287.0,-5338.7],[181.351096,-1406.7,-5224.4],[181.351633,-1522.6,-5109.7],[181.352157,-1634.9,-4994.7],[181.35267,-1743.6,-4879.6],[181.35317,-1848.8,-4764.2],[181.353659,-1950.6,-4648.6],[181.354137,-2049.0,-4533.0],[181.354605,-2144.1,-4417.2],[181.355064,-2236.0,-4301.3],[181.355512,-2324.7,-4185.3],[181.355952,-2410.3,-4069.3],[181.356383,-2492.8,-3953.2],[181.356806,-2572.4,-3837.2],[181.357221,-2649.0,-3721.1],[181.357628,-2722.8,-3605.1],[181.358029,-2793.7,-3489.1],[181.358422,-2861.9,-3373.1],[181.358809,-2927.3,-3257.1],[181.359189,-2990.0,-3141.3],[181.359564,-3050.1,-3025.5],[181.359933,-3107.6,-2909.7],[181.360297,-3162.6,-2794.1],[181.360655,-3215.0,-2678.5],[181.361009,-3265.0,-2563.0],[181.361358,-3312.6,-2447.6],[181.361703,-3357.7,-2332.2],[181.362044,-3400.5,-2217.0],[181.362381,-3440.9,-2101.9],[181.362714,-3479.0,-1986.8],[181.363044,-3514.8,-1871.9],[181.363371,-3548.4,-1757.0],[181.363695,-3579.8,-1642.2],[181.364016,-3608.9,-1527.6],[181.364334,-3635.9,-1413.0],[181.36465,-3660.7,-1298.4],[181.364964,-3683.4,-1184.0],[181.365276,-3703.9,-1069.6],[181.365586,-3722.3,-955.3],[181.365895,-3738.6,-841.1],[181.366202,-3752.9,-727.0],[181.366508,-3765.1,-612.9],[181.366813,-3775.2,-498.8],[181.367118,-3783.2,-384.8],[181.367421,-3789.2,-270.8],[181.367724,-3793.2,-156.9],[181.368027,-3795.1,-43.0],[181.368329,-3795.1,70.8],[181.368632,-3792.9,184.7],[181.368935,-3788.8,298.5],[181.369238,-3782.6,412.3],[181.369542,-3774.3,526.1],[181.369846,-3764.1,639.9],[181.370152,-3751.8,753.7],[181.370458,-3737.4,867.5],[181.370766,-3721.0,981.3],[181.371076,-3702.5,1095.2],[181.371387,-3681.9,1209.0],[181.371699,-3659.2,1322.9],[181.372014,-3634.4,1436.8],[181.372331,-3607.5,1550.8],[181.372651,-3578.5,1664.7],[181.372973,-3547.3,1778.8],[181.373298,-3513.9,1892.8],[181.373626,-3478.3,2006.9],[181.373957,-3440.5,2121.0],[181.374291,-3400.4,2235.2],[181.37463,-3358.1,2349.4],[181.374972,-3313.4,2463.7],[181.375318,-3266.5,2578.0],[181.375669,-3217.1,2692.4],[181.376024,-3165.4,2806.7],[181.376384,-3111.3,2921.2],[181.376749,-3054.7,3035.6],[181.377119,-2995.6,3150.1],[181.377496,-2933.9,3264.6],[181.377878,-2869.7,3379.1],[181.378266,-2802.9,3493.6],[181.378661,-2733.4,3608.1],[181.379062,-2661.2,3722.5],[181.379471,-2586.3,3837.0],[181.379887,-2508.6,3951.4],[181.380311,-2428.0,4065.8],[181.380743,-2344.5,4180.1],[181.381183,-2258.1,4294.3],[181.381632,-2168.7,4408.4],[181.382091,-2076.2,4522.4],[181.382559,-1980.5,4636.2],[181.383038,-1881.8,4749.9],[181.383527,-1779.7,4863.4],[181.384027,-1674.4,4976.7],[181.384538,-1565.7,5089.7],[181.385061,-1453.6,5202.5],[181.385597,-1337.9,5314.9],[181.386146,-1218.7,5427.0],[181.386708,-1095.9,5538.7],[181.387284,-969.3,5650.0],[181.387875,-838.9,5760.8],[181.388481,-704.7,5871.1],[181.389104,-566.5,5980.8],[181.389743,-424.2,6089.9],[181.390399,-277.9,6198.3],[181.391073,-127.4,6306.0],[181.391766,27.5,6412.9],[181.392479,186.7,6519.0],[181.393213,350.3,6624.1],[181.393967,518.5,6728.2],[181.394744,691.4,6831.2],[181.395545,869.0,6933.0],[181.396369,1051.4,7033.5],[181.397219,1238.8,7132.7],[181.398095,1431.1,7230.4],[181.398999,1628.7,7326.6],[181.399931,1831.4,7421.1],[181.400893,2039.4,7513.7],[181.401887,2252.9,7604.5],[181.402913,2471.9,7693.1],[181.403973,2696.5,7779.6],[181.40507,2926.9,7863.7],[181.406203,3163.0,7945.3],[181.407375,3405.1,8024.2],[181.408588,3653.2,8100.2],[181.409843,3907.5,8173.2],[181.411143,4167.9,8242.9],[181.41249,4434.7,8309.2],[181.413885,4707.9,8371.8],[181.415331,4987.6,8430.5],[181.41683,5273.8,8485.0],[181.418386,5566.7,8535.1],[181.42,5866.3,8580.4],[181.421675,6172.7,8620.8],[181.423414,6486.0,8655.8],[181.425221,6806.1,8685.2],[181.427099,7133.2,8708.7],[181.429051,7467.2,8725.7],[181.431081,7808.3,8736.0],[181.433193,8156.3,8739.1],[181.435391,8511.2,8734.6],[181.43768,8873.1,8722.0],[181.440063,9241.8,8700.8],[181.442547,9617.3,8670.5],[181.445136,9999.3,8630.5],[181.447837,10387.9,8580.3],[181.450654,10782.8,8519.2],[181.453594,11183.6,8446.6],[181.456664,11590.3,8361.7],[181.459872,12002.3,8263.7],[181.463224,12419.2,8152.0],[181.466728,12840.6,8025.7],[181.470394,13265.8,7883.8],[181.47423,13694.2,7725.5],[181.478246,14124.9,7549.7],[181.482451,14556.9,7355.5],[181.486857,14989.2,7141.8],[181.491474,15420.4,6907.4],[181.496314,15848.9,6651.3],[181.501387,16273.1,6372.3],[181.506706,16690.9,6069.2],[181.512281,17100.0,5741.0],[181.518124,17497.5,5386.6],[181.524244,17880.6,5005.2],[181.530648,18245.7,4596.0],[181.537341,18588.8,4158.7],[181.544324,18905.7,3693.3],[181.551592,19191.8,3200.4],[181.559133,19442.1,2681.2],[181.566925,19651.7,2137.9],[181.574939,19815.6,1573.6],[181.583134,19929.7,992.3],[181.591457,19990.5,399.2],[181.59985,19995.6,-200.0],[181.6,19995.2,-210.8]],"tp":180.00000000178983,"tG":3.7012337445815273,"tM0":170.00000000178983,"tEnd":181.60000000178982,"ph":1.352182996259701,"phM":0.7497748697558639,"dv":3.743588854420114,"moonMin":48999.47688483009,"tMoon":1.0201700283380561,"dvcap":2.465601212128788,"rp":3795.999318500484,"al":5.236};
+  const AU=149597870.7,DAY=86400,TAU=2*Math.PI,wE=TAU/365.25,wM=TAU/686.98,wMo=TAU/27.321661,Rmoon=384400;
+  const bg=el('g',{},w);const rs=rng(77);for(let i=0;i<420;i++)el('circle',{cx:400+(rs()-0.5)*3000,cy:225+(rs()-0.5)*2000,r:0.4+rs()*0.9,fill:'#e5ebf4',opacity:(0.25+rs()*0.6).toFixed(2)},bg);
+  const gGeo=el('g',{},w),gHel=el('g',{},w),gMar=el('g',{},w);
+  const defs=el('defs',{},w);
+  const ge=el('radialGradient',{id:'earthG',cx:'35%',cy:'35%'},defs);el('stop',{offset:'0%','stop-color':'#7fb8ff'},ge);el('stop',{offset:'100%','stop-color':'#1c4f9e'},ge);
+  const gm=el('radialGradient',{id:'marsG',cx:'35%',cy:'35%'},defs);el('stop',{offset:'0%','stop-color':'#f08a5a'},gm);el('stop',{offset:'100%','stop-color':'#a8401f'},gm);
+  const gs=el('radialGradient',{id:'sunG2'},defs);el('stop',{offset:'0%','stop-color':'#fff3c4'},gs);el('stop',{offset:'40%','stop-color':'#ffd166','stop-opacity':0.85},gs);el('stop',{offset:'100%','stop-color':'#ff9a62','stop-opacity':0},gs);
+  /* tables */
+  const bs=(T,d)=>{let lo=0,hi=T.length-1;if(d<=T[0][0])return [0,0];if(d>=T[hi][0])return [hi-1,1];while(hi-lo>1){const m=(lo+hi)>>1;if(T[m][0]<=d)lo=m;else hi=m;}return [lo,(d-T[lo][0])/(T[hi][0]-T[lo][0]||1)];};
+  const ip=(T,d)=>{const [i,u]=bs(T,d),a=T[i],b=T[i+1];return [lerp(a[1],b[1],u),lerp(a[2],b[2],u),i,u];};
+  const vel=(T,d,sc)=>{const [i]=bs(T,d),a=T[i],b=T[i+1],dt=(b[0]-a[0])*DAY||1;return [(b[1]-a[1])*sc/dt,(b[2]-a[2])*sc/dt];};
+  const G=TR.G,H=TR.H,M=TR.M,tp=TR.tp,tG=TR.tG,tEnd=TR.tEnd;
+  /* temps de la scène (s) → jour de mission */
+  const KF=[[0,-0.0613],[3,0],[5,0.25],[8,0.95],[9.5,1.08],[11.5,1.2],[13.5,1.7],[18,2.9],[22,tG],[24,tG+0.3],[28,8],[57.5,tp-10.5],[59,tp-10.5],[60.5,tp-9],[67,tp-1],[75,tp+0.25],[81,tEnd],[82,tEnd]];
+  const dayOf=s=>{if(s<=0)return KF[0][1];for(let i=0;i<KF.length-1;i++){if(s<=KF[i+1][0]){const u=(s-KF[i][0])/(KF[i+1][0]-KF[i][0]);return lerp(KF[i][1],KF[i+1][1],u);}}return tEnd;};
+  const lk=(a,b,u)=>Math.exp(lerp(Math.log(a),Math.log(b),clamp(u,0,1)));
+  /* ===== GÉOCENTRIQUE : 1 unité = 2000 km ===== */
+  const Ug=2000,gx=x=>400+x/Ug,gy=y=>225-y/Ug;
+  const earthG=el('circle',{cx:400,cy:225,fill:'url(#earthG)'},gGeo),atm=el('circle',{cx:400,cy:225,fill:'none',stroke:'#7fb8ff','stroke-opacity':0.4,'stroke-width':1,class:'ns'},gGeo);
+  el('circle',{cx:400,cy:225,r:(6371+200)/Ug,fill:'none',stroke:'#4cc3dc','stroke-opacity':0.5,'stroke-dasharray':'2 2',class:'ns','stroke-width':0.8},gGeo);
+  el('circle',{cx:400,cy:225,r:Rmoon/Ug,fill:'none',stroke:'#6d7c95','stroke-dasharray':'4 4','stroke-width':0.8,class:'ns'},gGeo);
+  const gpts=G.map(q=>gx(q[1]).toFixed(2)+','+gy(q[2]).toFixed(2));
+  el('polyline',{points:gpts.join(' '),fill:'none',stroke:'#4cc3dc','stroke-opacity':0.22,'stroke-width':1,class:'ns'},gGeo);
+  const gtrail=el('polyline',{fill:'none',stroke:'#4cc3dc','stroke-width':1.8,class:'ns'},gGeo);
+  const moonG=el('circle',{fill:'#cfd3da'},gGeo);
+  const lbE=el('g',{},gGeo);txt(lbE,6,-4,'Terre',{size:10,fill:'#9ec0ff'});const lbMo=el('g',{},gGeo);txt(lbMo,6,-4,'Lune',{size:10,fill:'#d6d9e0'});
+  const sunDir=el('g',{},gGeo);arrow(sunDir,-6,0,-70,0,'#ffd166',1.4);txt(sunDir,-70,-5,'vers le Soleil',{size:9,fill:'#ffe9a8'});
+  const mkShip=p=>{const g=el('g',{},p);const fl=el('polygon',{points:'-5,-1.5 -12,0 -5,1.5',fill:'#ffb347'},g);el('polygon',{points:'-5,-2.8 7,0 -5,2.8',fill:'#e5ebf4',stroke:'#4cc3dc','stroke-width':0.5},g);const l=el('g',{},g);txt(l,-4,13,'Fusée nucléaire',{size:9,fill:'#9be3f3'});return {g,fl,l};};
+  const shG=mkShip(gGeo);
+  /* ===== HÉLIOCENTRIQUE : 1 UA = 100 unités ===== */
+  const hx=x=>400+100*x,hy=y=>225-100*y;
+  const PL=[['Mercure',0.387,87.97,'#b5b5b5',1.6,1.7],['Vénus',0.723,224.7,'#e8c27a',2.4,4],['Terre',1,365.25,'#5b8def',2.5,0],['Mars',1.524,686.98,'#e0603a',2,TR.phM],['Jupiter',5.203,4332.6,'#d9a066',5.2,0.6],['Saturne',9.537,10759,'#e6d19a',4.6,2.2],['Uranus',19.19,30687,'#8fe3e8',3.6,3.5],['Neptune',30.07,60190,'#5b6fe8',3.6,5.1]];
+  const sunH=el('g',{},gHel);el('circle',{r:12,fill:'url(#sunG2)'},sunH);el('circle',{r:4.5,fill:'#ffd166'},sunH);const lbS=el('g',{},sunH);txt(lbS,6,16,'Soleil',{size:9,fill:'#ffe9a8'});
+  const plg=PL.map(p=>{el('circle',{cx:400,cy:225,r:100*p[1],fill:'none',stroke:'#2e4060','stroke-width':0.7,'stroke-dasharray':'2 3',class:'ns'},gHel);const g=el('g',{},gHel);el('circle',{r:p[4],fill:p[3]},g);if(p[0]==='Saturne')el('ellipse',{rx:p[4]*1.9,ry:p[4]*0.5,fill:'none',stroke:'#cdb98a','stroke-width':0.6},g);const l=el('g',{},g);txt(l,5,-5,p[0],{size:9,fill:'#cfd8e6'});return {p,g,l};});
+  const hfull=H.filter(q=>q[0]<=tp).map(q=>hx(q[1]).toFixed(2)+','+hy(q[2]).toFixed(2));
+  el('polyline',{points:hfull.join(' '),fill:'none',stroke:'#4cc3dc','stroke-opacity':0.25,'stroke-width':1,'stroke-dasharray':'3 3',class:'ns'},gHel);
+  const htrail=el('polyline',{fill:'none',stroke:'#4cc3dc','stroke-width':1.8,class:'ns'},gHel);
+  const hAll=H.map(q=>hx(q[1]).toFixed(2)+','+hy(q[2]).toFixed(2));
+  const shH=mkShip(gHel);
+  /* ===== MARTIEN : 1 unité = 1000 km ===== */
+  const Um=1000,mxf=x=>400+x/Um,myf=y=>225-y/Um;
+  const marsM=el('circle',{cx:400,cy:225,fill:'url(#marsG)'},gMar);
+  const mpts=M.map(q=>mxf(q[1]).toFixed(2)+','+myf(q[2]).toFixed(2));
+  el('polyline',{points:mpts.join(' '),fill:'none',stroke:'#4cc3dc','stroke-opacity':0.22,'stroke-width':1,class:'ns'},gMar);
+  const mtrail=el('polyline',{fill:'none',stroke:'#4cc3dc','stroke-width':1.8,class:'ns'},gMar);
+  const lbM=el('g',{},gMar);txt(lbM,6,-4,'Mars',{size:10,fill:'#ff9b85'});
+  const shM=mkShip(gMar);
+  /* aides */
+  const orient=(sh,v,k,px,py)=>{const a=Math.atan2(-v[1],v[0])*180/Math.PI;sh.g.setAttribute('transform',`translate(${px.toFixed(3)} ${py.toFixed(3)}) rotate(${a.toFixed(1)}) scale(${(1.1/k).toFixed(5)})`);sh.l.setAttribute('transform',`rotate(${(-a).toFixed(1)})`);};
+  const burn=d=>(d>=0&&d<0.02)||(d>=tp&&d<tp+0.02);
+  const phase=s=>s<22?0:s<59?1:2;
+  const geoShip=d=>{if(d<0){const a=TR.al+TAU*d*DAY/5310.0;return [6571*Math.cos(a),6571*Math.sin(a),-Math.sin(a)*7.79,Math.cos(a)*7.79];}const p=ip(G,Math.min(d,tG)),v=vel(G,Math.min(d,tG),1);return [p[0],p[1],v[0],v[1]];};
+  const moonGeo=d=>{const a=TR.ph+wMo*d;return [Rmoon*Math.cos(a),Rmoon*Math.sin(a)];};
+  const camera=s=>{const d=dayOf(s),ph=phase(s);
+    if(ph===0){const g=geoShip(d),rU=Math.hypot(g[0],g[1])/Ug,kb=clamp(170/Math.max(rU,3.5),0.12,52);
+      const wm=sst((s-7.5)/1.5)*(1-sst((s-11.5)/2)),m=moonGeo(d);
+      const cx=lerp(400,gx(m[0]),wm),cy=lerp(225,gy(m[1]),wm),k=lk(kb,5,wm);
+      const wo=sst((s-18)/4);return {k:lk(k,0.1,wo*0.5),cx,cy};}
+    if(ph===1){const u=sst((s-25)/5);return {k:s<25?0.075:lk(0.075,1.3,u),cx:400,cy:225};}
+    const p=ip(M,d),r=Math.hypot(p[0],p[1])/Um;return {k:clamp(150/Math.max(r,30),0.06,6),cx:400,cy:225};};
+  const fmtD=x=>nf(x,x<10?2:1);
+  return {camera,update(s,k){
+    const d=dayOf(s),ph=phase(s);
+    bg.setAttribute('transform',`translate(400 225) scale(${(1/k).toFixed(5)}) translate(-400 -225)`);
+    gGeo.setAttribute('opacity',(ph===0?1-sst((s-20.5)/1.5):0).toFixed(2));gGeo.setAttribute('display',ph===0?'':'none');
+    gHel.setAttribute('opacity',(ph===1?sst((s-22)/1.5)*(1-sst((s-57.5)/1.5)):0).toFixed(2));gHel.setAttribute('display',ph===1?'':'none');
+    gMar.setAttribute('opacity',(ph===2?sst((s-59)/1.5):0).toFixed(2));gMar.setAttribute('display',ph===2?'':'none');
+    if(ph===0){
+      earthG.setAttribute('r',Math.max(6371/Ug,6/k).toFixed(3));atm.setAttribute('r',Math.max(6371/Ug,6/k).toFixed(3));
+      lbE.setAttribute('transform',`translate(400 225) scale(${(1/k).toFixed(5)})`);
+      const m=moonGeo(d);moonG.setAttribute('cx',gx(m[0]).toFixed(3));moonG.setAttribute('cy',gy(m[1]).toFixed(3));moonG.setAttribute('r',Math.max(1737/Ug,4/k).toFixed(3));
+      lbMo.setAttribute('transform',`translate(${gx(m[0]).toFixed(3)} ${gy(m[1]).toFixed(3)}) scale(${(1/k).toFixed(5)})`);
+      sunDir.setAttribute('transform',`translate(${(400-Math.max(6371/Ug,6/k)-8/k).toFixed(3)} 225) scale(${(1/k).toFixed(5)})`);
+      const g=geoShip(d);orient(shG,[g[2],g[3]],k,gx(g[0]),gy(g[1]));shG.fl.setAttribute('opacity',burn(d)?1:0);
+      const n=d<=0?0:Math.min(gpts.length,bs(G,d)[0]+2);gtrail.setAttribute('points',gpts.slice(0,n).join(' '));
+    }
+    if(ph===1){
+      sunH.setAttribute('transform',`translate(400 225) scale(${(1/Math.sqrt(k)).toFixed(4)})`);
+      plg.forEach(o=>{const a=TAU*d/o.p[2]+o.p[5],f=1.1/Math.sqrt(k);o.g.setAttribute('transform',`translate(${hx(1*o.p[1]*Math.cos(a)).toFixed(2)} ${hy(o.p[1]*Math.sin(a)).toFixed(2)}) scale(${f.toFixed(4)})`);o.l.setAttribute('opacity',k<0.2&&o.p[1]<1.1?0:1);});
+      lbS.setAttribute('opacity',k<0.2?0:1);
+      const p=ip(H,d),v=vel(H,d,AU);orient(shH,v,k,hx(p[0]),hy(p[1]));shH.fl.setAttribute('opacity',0);
+      const n=Math.min(hAll.length,p[2]+2);htrail.setAttribute('points',hAll.slice(0,n).join(' '));
+    }
+    if(ph===2){
+      const r=Math.max(3396/Um,6/k);marsM.setAttribute('r',r.toFixed(3));lbM.setAttribute('transform',`translate(400 225) scale(${(1/k).toFixed(5)})`);
+      const p=ip(M,d),v=vel(M,d,1);orient(shM,v,k,mxf(p[0]),myf(p[1]));shM.fl.setAttribute('opacity',burn(d)?1:0);
+      const n=Math.min(mpts.length,bs(M,d)[0]+2);mtrail.setAttribute('points',mpts.slice(0,n).join(' '));
+    }},
+  info(s){const d=dayOf(s),ph=phase(s);
+    if(ph===0){const g=geoShip(d),r=Math.hypot(g[0],g[1]),v=Math.hypot(g[2],g[3]),m=moonGeo(d),dm=Math.hypot(g[0]-m[0],g[1]-m[1]);
+      if(d<0)return `Orbite basse à 200 km (rayon ${nf(r,0)} km) · vitesse ${nf(v,2)} km/s · une révolution dure 88 min, l’allumage vient.`;
+      if(d<0.02)return 'Allumage du moteur : Δv ≈ '+nf(TR.dv,3)+' km/s, la fusée quitte l’orbite basse pour une trajectoire de fuite.';
+      return `Jour ${fmtD(d)} · distance à la Terre ${nf(r,0)} km · à la Lune ${nf(dm,0)} km · vitesse ${nf(v,2)} km/s${d>0.95&&d<1.35?' · survol de la Lune : approche minimale '+nf(TR.moonMin,0)+' km (≈ 47 300 km de la surface)':''}`;}
+    if(ph===1){const p=ip(H,d),v=vel(H,d,AU),r=Math.hypot(p[0],p[1]),a=wM*d+TR.phM,mx=1.524*Math.cos(a),my=1.524*Math.sin(a);
+      return `Jour ${fmtD(d)} · distance au Soleil ${nf(r,3)} UA · vitesse héliocentrique ${nf(Math.hypot(v[0],v[1]),1)} km/s · distance à Mars ${nf(Math.hypot(p[0]-mx,p[1]-my),3)} UA`;}
+    const p=ip(M,d),v=vel(M,d,1),r=Math.hypot(p[0],p[1]);
+    if(d>=tp+0.02)return `Arrivée au jour ${nf(tp,0)} (≈ ${nf(tp/30.44,1)} mois) · ${nf(d-tp,1)} j en orbite autour de Mars (altitude de 400 à 16 600 km environ) · vitesse ${nf(Math.hypot(v[0],v[1]),2)} km/s`;
+    if(d>tp-0.1)return `Jour ${fmtD(d)} · périgée à ${nf(TR.rp-3396,0)} km d’altitude, freinage de capture Δv = ${nf(TR.dvcap,3)} km/s (27 % de la masse en propergol avec v\u2091 = 8 km/s)`;
+    return `Jour ${fmtD(d)} · distance à Mars ${nf(r,0)} km · vitesse relative ${nf(Math.hypot(v[0],v[1]),2)} km/s (accélérée par l’attraction de Mars)`;}};
+}});
+
+animObj=mountAnim($('#anim'),SC2);
+
+function renderMath(){if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true}],throwOnError:false});}
+renderMath();window.addEventListener('load',renderMath);
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(redraw,120);});
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);}catch(e){}
+</script>
+</body>
+</html>

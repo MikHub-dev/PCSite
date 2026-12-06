@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script src="https://mikhub-dev.github.io/RoutineSite/famzak-verrou.js?v=3" onerror="document.documentElement.hidden=true"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Propulsion électrique, calculs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* Plan : feuille de calcul d'ingénieur. Fond bleu-gris froid, accent sarcelle pour les données,
+   orange "flamme" pour la poussée et les pertes, violet pour le pilotage. Colonne unique de lecture. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --ink:#142033; --muted:#55627a; --line:#d5dce8;
+  --accent:#0b6e84; --accent-soft:#dff0f4; --flame:#c2501a; --flame-soft:#fbe9df; --violet:#4f46a5; --good:#1f7a4d; --bad:#b42318; --grid:#e3e8f0;
+  --display:'Source Serif 4',Georgia,serif; --body:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1420; --surface:#141d2c; --ink:#e5ebf4; --muted:#98a5bb; --line:#27334a;
+  --accent:#4cc3dc; --accent-soft:#12303a; --flame:#ff9a62; --flame-soft:#3a2417; --violet:#a9a3f5; --good:#62d29a; --bad:#ff8f84; --grid:#1d2839; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0d1420; --surface:#141d2c; --ink:#e5ebf4; --muted:#98a5bb; --line:#27334a;
+  --accent:#4cc3dc; --accent-soft:#12303a; --flame:#ff9a62; --flame-soft:#3a2417; --violet:#a9a3f5; --good:#62d29a; --bad:#ff8f84; --grid:#1d2839; color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-text-size-adjust:100%}
+main{max-width:900px;margin:0 auto;padding:28px 18px 80px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(28px,5vw,40px);font-weight:600}
+h2{font-size:clamp(22px,3.5vw,28px);font-weight:600;margin-top:12px}
+h3{font-size:18px;font-weight:600;margin:22px 0 6px}
+p{margin:10px 0;max-width:68ch}
+a{color:var(--accent)}
+.lead{color:var(--muted);font-size:17px;max-width:62ch}
+.kicker{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+nav.toc a{font-size:13px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none}
+section{margin-top:44px;padding-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:22px 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font:500 24px var(--mono);font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+.eq{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:4px 14px;margin:14px 0;overflow-x:auto}
+.eq p{margin:6px 0}
+.note{font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding-left:12px;margin:14px 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+.panel h3{margin-top:0}
+.ctl{display:grid;grid-template-columns:minmax(120px,190px) 1fr 86px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.ctl output,.ctl input[type=number]{font:500 14px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.ctl input[type=number]{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.ctl.n{grid-template-columns:minmax(120px,190px) 120px 1fr}
+input[type=range]{width:100%;accent-color:var(--accent);min-width:0}
+select{font:14px var(--body);padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:500 13px var(--body);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.out div{background:var(--bg);border-radius:8px;padding:9px 11px}
+.out small{display:block;font-size:12px;color:var(--muted)}
+.out b{font:500 18px var(--mono);font-variant-numeric:tabular-nums}
+.out b.big{font-size:22px}
+canvas{display:block;width:100%;height:270px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.r,th.r{text-align:right}
+.ok{color:var(--good);font-weight:600}.warn{color:var(--flame);font-weight:600}
+.bars{display:grid;gap:7px;margin:12px 0}
+.bar{display:grid;grid-template-columns:minmax(130px,230px) 1fr 74px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:3px;background:var(--accent)}
+.bar.mix i{background:var(--flame)}
+.bar span.v{font:500 13px var(--mono);text-align:right}
+.stack{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--bg);margin:10px 0 6px}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.legend em{font-style:normal;display:inline-flex;align-items:center;gap:6px}
+.legend em::before{content:"";width:11px;height:11px;border-radius:3px;background:var(--c)}
+.badge{display:inline-block;font:600 13px var(--mono);padding:4px 10px;border-radius:999px}
+.badge.yes{background:var(--accent-soft);color:var(--good)}
+.badge.no{background:var(--flame-soft);color:var(--bad)}
+footer{margin-top:50px;font-size:13px;color:var(--muted)}
+@media (max-width:620px){.ctl,.ctl.n{grid-template-columns:1fr 80px}.ctl label,.ctl.n label{grid-column:1/-1}.ctl.n input[type=number]{grid-column:1}.bar{grid-template-columns:1fr 70px}.bar label{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.anim-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.anim-tabs button{min-height:40px;padding:0 14px;border-radius:999px;font-weight:600}
+.anim-tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.anim-stage{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#070b14;aspect-ratio:16/9}
+.anim-svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.anim-svg:active{cursor:grabbing}
+.anim-svg:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.anim-hud{margin:8px 0 0;min-height:44px;font:500 13px/1.5 var(--mono);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.anim-bar{display:grid;gap:10px;margin:10px 0}
+.anim-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.anim-row .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.anim-row label{font-size:13px;color:var(--muted)}
+.anim-row output{font:500 13px var(--mono);min-width:48px;text-align:right}
+.anim-row input[type=range]{width:150px}
+.anim-row input.scrub{flex:1 1 220px;width:auto}
+.anim-bar button{min-height:40px;min-width:44px;padding:0 12px}
+.anim-bar button.main{background:var(--accent);border-color:var(--accent);color:var(--bg);min-width:110px}
+.anim-desc{font-size:14px;color:var(--muted);max-width:75ch}
+.anim-hint{font-size:12px;color:var(--muted)}
+.ns{vector-effect:non-scaling-stroke}
+
+.anim-end{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:92%;text-align:center;font:600 12px/1.45 var(--mono);color:#fff;background:rgba(7,11,20,.88);border:1px solid var(--accent);border-radius:8px;padding:8px 14px;pointer-events:none}.anim-end[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">Carburant du futur · propulsion électrique nucléaire</div>
+  <h1>Pousser très peu, mais sans jamais s'arrêter</h1>
+  <p class="lead">Un réacteur à fission qui produit de l'électricité, et des propulseurs qui accélèrent des ions de xénon. Comment fonctionne ce type de vaisseau, pourquoi il pousse si faiblement et pourquoi il va quand même plus loin qu'une fusée chimique. Les données, les formules et des simulations à manipuler. Tous les chiffres ont été recalculés (tableau de contrôle en bas de page).</p>
+  <nav class="toc" aria-label="Sommaire">
+    <a href="#poussee">Poussée et puissance</a><a href="#ions">Accélérer des ions</a><a href="#equation">Gain de masse</a><a href="#optimum">Vitesse optimale</a><a href="#chaine">Chaîne d'énergie</a><a href="#reacteur">Pourquoi un réacteur</a><a href="#animations">Animations</a><a href="#histoire">Qui a trouvé quoi</a><a href="#controle">Vérification</a>
+  </nav>
+  <div class="tiles">
+    <div class="tile"><b>27 km/s</b><span>vitesse des ions de xénon, six fois celle du RS-25</span></div>
+    <div class="tile"><b>450 kg</b><span>de xénon par tonne utile pour gagner 10 km/s</span></div>
+    <div class="tile"><b>≈ 1 N</b><span>de poussée pour 20 kW : le poids d'une pomme</span></div>
+    <div class="tile"><b>1/27</b><span>de lumière solaire à la distance de Jupiter</span></div>
+  </div>
+</header>
+
+<section id="poussee">
+  <div class="kicker">1 · Efficace n'est pas puissant</div>
+  <h2>À puissance égale, plus le jet va vite, moins il pousse</h2>
+  <p>Un vaisseau électrique ne brûle rien. Un réacteur fournit de l'électricité, qui accélère un gaz. La poussée reste le produit du débit de gaz par sa vitesse, mais ici c'est la puissance électrique qui limite le tout : éjecter un gaz très vite coûte beaucoup d'énergie par kilo.</p>
+  <div class="eq">
+    $$P_{\text{jet}}=\tfrac12\,\dot m\,v_e^{2}=\eta\,P_{\text{élec}}\qquad F=\dot m\,v_e\;\Longrightarrow\;F=\frac{2\,\eta\,P_{\text{élec}}}{v_e}$$
+    <p style="font-size:14px;color:var(--muted)">η rendement du propulseur (fraction de la puissance électrique qui devient énergie cinétique du jet), ṁ débit de gaz, v<sub>e</sub> vitesse d'éjection.</p>
+  </div>
+  <p>Avec 20 kW et une vitesse de 27 km/s, la poussée est de l'ordre de un newton : le poids d'une pomme. Une fusée chimique donne une poussée énorme pendant quelques minutes, puis se tait. Ce vaisseau pousse à peine, mais pendant des mois.</p>
+
+  <div class="panel">
+    <h3>Simulation : un vaisseau de 12 tonnes à 20 kW</h3>
+    <div class="ctl"><label for="aP">Puissance électrique (kW)</label><input id="aP" type="range" min="1" max="200" step="1" value="20"><output id="aPv"></output></div>
+    <div class="ctl"><label for="aVe">Vitesse d'éjection (km/s)</label><input id="aVe" type="range" min="5" max="80" step="1" value="27"><output id="aVev"></output></div>
+    <div class="ctl"><label for="aEta">Rendement du propulseur (η)</label><input id="aEta" type="range" min="0.3" max="0.9" step="0.01" value="0.7"><output id="aEtav"></output></div>
+    <div class="ctl"><label for="aM">Masse du vaisseau (t)</label><input id="aM" type="range" min="2" max="100" step="1" value="12"><output id="aMv"></output></div>
+    <div class="out">
+      <div><small>Poussée</small><b class="big" id="aF"></b></div>
+      <div><small>Équivalent en masse</small><b id="aApple"></b></div>
+      <div><small>Débit de xénon</small><b id="aMd"></b></div>
+      <div><small>Durée pour gagner 1 km/s</small><b id="aT1"></b></div>
+    </div>
+    <canvas id="c3a" role="img" aria-label="Vitesse gagnée en fonction du temps"></canvas>
+    <div class="legend"><em style="--c:var(--accent)">propulsion électrique</em></div>
+    <p class="note" style="margin-bottom:0">Quelques mois de poussée continue donnent plusieurs km/s. Pour comparaison, une fusée chimique les gagne en moins de dix minutes, mais avec près de vingt fois plus de propergol. Le calcul suppose une masse constante : la perte de xénon est de quelques pourcents sur cette durée.</p>
+  </div>
+</section>
+
+<section id="ions">
+  <div class="kicker">2 · Le propulseur</div>
+  <h2>Arracher des électrons, puis accélérer avec un champ électrique</h2>
+  <p>Dans un propulseur ionique, un gaz neutre (le xénon) est ionisé : des électrons sont arrachés aux atomes. Les ions chargés sont ensuite accélérés par une différence de potentiel entre deux grilles. Aucune paroi ne risque de fondre, puisque le gaz n'a jamais besoin d'être chauffé.</p>
+  <div class="eq">
+    $$q\,V=\tfrac12\,m\,v_e^{2}\;\Longrightarrow\;v_e=\sqrt{\frac{2\,q\,V}{m}}$$
+    <p style="font-size:14px;color:var(--muted)">q charge d'un ion simplement ionisé (1,602×10⁻¹⁹ C), V tension d'accélération (V), m masse de l'ion. La vitesse croît comme la racine de la tension, et décroît comme la racine de la masse.</p>
+  </div>
+  <div class="panel">
+    <h3>Calculateur : tension et gaz</h3>
+    <div class="ctl"><label for="iGas">Gaz propulsif</label><select id="iGas"><option value="131.293">Xénon (131,3 u)</option><option value="83.798">Krypton (83,8 u)</option><option value="39.948">Argon (39,9 u)</option></select><span></span></div>
+    <div class="ctl"><label for="iV">Tension d'accélération (V)</label><input id="iV" type="range" min="100" max="4000" step="10" value="500"><output id="iVv"></output></div>
+    <div class="out">
+      <div><small>Vitesse d'éjection</small><b class="big" id="iVe"></b></div>
+      <div><small>Impulsion spécifique</small><b id="iIsp"></b></div>
+      <div><small>Tension pour 27 km/s avec ce gaz</small><b id="iV27"></b></div>
+    </div>
+    <p class="note" style="margin-bottom:0">Environ 500 V suffisent pour 27 km/s avec du xénon. Le xénon est un choix classique : il est lourd, ce qui donne une poussée appréciable à tension donnée, et chimiquement inerte.</p>
+  </div>
+</section>
+
+<section id="equation">
+  <div class="kicker">3 · Le gain de masse</div>
+  <h2>Le même calcul que pour la chimie, avec un tout autre résultat</h2>
+  <p>L'équation de la fusée de Tsiolkovski s'applique à tous les propulseurs. Seule la vitesse d'éjection change, et l'exponentielle fait le reste.</p>
+  <div class="eq">$$\frac{m_{\text{propergol}}}{m_{\text{utile}}}=e^{\Delta v/v_e}-1$$</div>
+  <div class="panel">
+    <h3>Simulation : trois façons de gagner 10 km/s</h3>
+    <div class="ctl"><label for="eDv">Gain de vitesse Δv (km/s)</label><input id="eDv" type="range" min="1" max="30" step="0.1" value="10"><output id="eDvv"></output></div>
+    <div class="tw"><table id="etab"><thead><tr><th>Propulsion</th><th class="r">v<sub>e</sub></th><th class="r">Propergol par tonne utile</th></tr></thead><tbody></tbody></table></div>
+    <canvas id="c3b" role="img" aria-label="Tonnes de propergol par tonne utile selon le gain de vitesse"></canvas>
+    <div class="legend"><em style="--c:var(--violet)">chimique, 4,4 km/s</em><em style="--c:var(--flame)">nucléaire thermique, 8,5 km/s</em><em style="--c:var(--accent)">ionique au xénon, 27 km/s</em></div>
+    <p class="note" style="margin-bottom:0">Échelle verticale logarithmique. Pour 10 km/s, il faut 8,7 tonnes de propergol par tonne utile en chimie, 2,2 en nucléaire thermique et 0,45 avec des ions de xénon : une victoire écrasante, payée en temps.</p>
+  </div>
+</section>
+
+<section id="optimum">
+  <div class="kicker">4 · Quelle vitesse choisir ?</div>
+  <h2>Plus vite n'est pas toujours mieux : l'optimum de Stuhlinger</h2>
+  <p>Aller plus vite réduit le propergol, mais demande plus de puissance, donc un réacteur et des radiateurs plus lourds. Ernst Stuhlinger a posé ce compromis dès les années 1950. En notant α la puissance fournie par kilo de centrale électrique et t<sub>p</sub> la durée de poussée, la masse de la centrale vaut celle du propergol multipliée par un facteur (v<sub>e</sub>/v<sub>c</sub>)².</p>
+  <div class="eq">
+    $$v_c=\sqrt{2\,\eta\,\alpha\,t_p}\qquad \frac{m_{\text{utile}}}{m_0}=e^{-\Delta v/v_e}-\left(1-e^{-\Delta v/v_e}\right)\left(\frac{v_e}{v_c}\right)^{2}$$
+    <p style="font-size:14px;color:var(--muted)">v<sub>c</sub> « vitesse caractéristique » du système : plus la centrale est légère (α grand) ou la poussée longue (t<sub>p</sub> grand), plus v<sub>c</sub> est élevée. La structure des réservoirs et des panneaux n'est pas comptée.</p>
+  </div>
+  <div class="panel">
+    <h3>Simulation : la vitesse d'éjection qui maximise la charge utile</h3>
+    <div class="ctl"><label for="sA">Puissance massique α (W/kg)</label><input id="sA" type="range" min="2" max="200" step="1" value="10"><output id="sAv"></output></div>
+    <div class="ctl"><label for="sT">Durée de poussée (mois)</label><input id="sT" type="range" min="1" max="36" step="1" value="18"><output id="sTv"></output></div>
+    <div class="ctl"><label for="sDv">Gain de vitesse Δv (km/s)</label><input id="sDv" type="range" min="2" max="30" step="0.5" value="10"><output id="sDvv"></output></div>
+    <div class="ctl"><label for="sEta">Rendement η</label><input id="sEta" type="range" min="0.3" max="0.9" step="0.01" value="0.7"><output id="sEtav"></output></div>
+    <div class="out">
+      <div><small>Vitesse caractéristique v<sub>c</sub></small><b id="sVc"></b></div>
+      <div><small>Vitesse optimale</small><b class="big" id="sOpt"></b></div>
+      <div><small>Charge utile à l'optimum</small><b id="sPay"></b></div>
+      <div><small>Charge utile avec 4,4 km/s</small><b id="sChem"></b></div>
+    </div>
+    <canvas id="c3c" role="img" aria-label="Fraction de charge utile en fonction de la vitesse d'éjection"></canvas>
+    <p class="note" style="margin-bottom:0">La courbe monte, atteint un maximum, puis redescend : au-delà de l'optimum, la centrale électrique pèse plus que le propergol économisé. Réglée avec une centrale légère et une longue poussée, la courbe s'ouvre vers des vitesses beaucoup plus élevées. Avec une poussée plus courte, la charge utile s'effondre.</p>
+  </div>
+</section>
+
+<section id="chaine">
+  <div class="kicker">5 · La chaîne d'énergie</div>
+  <h2>De la fission à l'électricité, puis aux ions</h2>
+  <p>Le réacteur ne chauffe aucun gaz éjecté. Sa chaleur fait tourner une turbine qui produit environ 20 kW d'électricité, ce qui alimente les propulseurs. Cette conversion est limitée par le second principe de la thermodynamique, établi par Sadi Carnot en 1824 : une machine thermique ne peut transformer en travail qu'une fraction de la chaleur, fixée par les températures des deux sources. Le reste doit être rejeté.</p>
+  <div class="eq">
+    $$\eta_{\text{Carnot}}=1-\frac{T_f}{T_c}\qquad P_{\text{th}}=\frac{P_{\text{élec}}}{\phi\,\eta_{\text{Carnot}}}\qquad A=\frac{P_{\text{th}}-P_{\text{élec}}}{\varepsilon\,\sigma\,T_f^{4}}$$
+    <p style="font-size:14px;color:var(--muted)">T<sub>c</sub> et T<sub>f</sub> températures chaude et froide (K), φ fraction du rendement de Carnot atteinte par la machine réelle, ε émissivité des radiateurs, σ = 5,67×10⁻⁸ W/(m²·K⁴) constante de Stefan-Boltzmann. Dans l'espace, il n'y a ni air ni eau : la chaleur ne s'évacue que par rayonnement, selon la loi de Stefan (1879) et Boltzmann (1884).</p>
+  </div>
+  <div class="panel">
+    <h3>Simulation : la taille des radiateurs</h3>
+    <div class="ctl"><label for="cPe">Puissance électrique (kW)</label><input id="cPe" type="range" min="5" max="100" step="1" value="20"><output id="cPev"></output></div>
+    <div class="ctl"><label for="cTc">Température chaude (K)</label><input id="cTc" type="range" min="700" max="1600" step="10" value="1100"><output id="cTcv"></output></div>
+    <div class="ctl"><label for="cTf">Température des radiateurs (K)</label><input id="cTf" type="range" min="300" max="800" step="10" value="500"><output id="cTfv"></output></div>
+    <div class="ctl"><label for="cPhi">Fraction du rendement de Carnot</label><input id="cPhi" type="range" min="0.2" max="0.8" step="0.01" value="0.5"><output id="cPhiv"></output></div>
+    <div class="out">
+      <div><small>Rendement de Carnot</small><b id="cCar"></b></div>
+      <div><small>Rendement réel</small><b id="cReal"></b></div>
+      <div><small>Puissance du réacteur</small><b id="cTh"></b></div>
+      <div><small>Chaleur à rejeter</small><b id="cQ"></b></div>
+      <div><small>Surface de radiateur (une face)</small><b class="big" id="cA"></b></div>
+    </div>
+    <p class="note" style="margin-bottom:0">Émissivité fixée à 0,85. Un radiateur à deux faces rayonne des deux côtés : sa surface au sol est moitié moindre. Plus la température des radiateurs est élevée, plus ils sont petits (loi en T⁴), mais plus le rendement de Carnot baisse. Pour 20 kW électriques, le réacteur produit environ 73 kW de chaleur, dont 53 kW doivent partir en rayonnement.</p>
+  </div>
+</section>
+
+<section id="reacteur">
+  <div class="kicker">6 · Pourquoi un réacteur</div>
+  <h2>Près de Mars le soleil suffit, plus loin il s'effondre</h2>
+  <p>Près de Mars, les panneaux solaires font encore l'affaire, et le vaisseau garde d'ailleurs les siens. Mais le flux lumineux diminue comme l'inverse du carré de la distance au Soleil, loi énoncée par Johannes Kepler dès 1604.</p>
+  <div class="eq">$$S(r)=\frac{S_0}{r^{2}}\qquad A_{\text{panneau}}=\frac{P_{\text{élec}}\,r^{2}}{\eta_s\,S_0}$$
+  <p style="font-size:14px;color:var(--muted)">S₀ = 1 361 W/m² constante solaire à 1 unité astronomique, r distance en unités astronomiques (UA), η<sub>s</sub> rendement des cellules.</p></div>
+  <div class="panel">
+    <h3>Simulation : la surface de panneaux pour 20 kW</h3>
+    <div class="ctl"><label for="rR">Distance au Soleil (UA)</label><input id="rR" type="range" min="0.5" max="35" step="0.1" value="5.2"><output id="rRv"></output></div>
+    <div class="ctl"><label for="rEta">Rendement des cellules</label><input id="rEta" type="range" min="0.15" max="0.4" step="0.01" value="0.3"><output id="rEtav"></output></div>
+    <div class="out">
+      <div><small>Flux solaire</small><b id="rS"></b></div>
+      <div><small>Rapport à la Terre</small><b id="rRatio"></b></div>
+      <div><small>Panneaux pour 20 kW</small><b class="big" id="rA"></b></div>
+    </div>
+    <canvas id="c3d" role="img" aria-label="Surface de panneaux solaires nécessaire pour 20 kW en fonction de la distance"></canvas>
+    <p class="note" style="margin-bottom:0">À la distance de Jupiter (5,2 UA), il faudrait plus d'un millier de mètres carrés de panneaux pour 20 kW, contre une cinquantaine sur Terre. Un réacteur de quelques tonnes devient alors plus raisonnable.</p>
+  </div>
+
+  <h3>Le nucléaire déjà dans l'espace : les générateurs au plutonium</h3>
+  <p>Voyager 1, lancée en 1977, fonctionne au plutonium 238. Trois générateurs transforment en électricité la chaleur des noyaux qui se désintègrent. Il n'y a ni réacteur ni propulsion : cette électricité garde les instruments allumés. La puissance baisse selon la loi de décroissance radioactive établie par Ernest Rutherford et Frederick Soddy en 1902-1903.</p>
+  <div class="eq">$$P(t)=P_0\,e^{-\lambda t}\qquad \lambda=\frac{\ln 2}{T_{1/2}}\qquad T_{1/2}(^{238}\mathrm{Pu})=87{,}7\ \text{ans}$$</div>
+  <div class="panel">
+    <h3>Simulation : l'usure d'un générateur au plutonium</h3>
+    <div class="ctl"><label for="vY">Années depuis le lancement</label><input id="vY" type="range" min="0" max="100" step="1" value="49"><output id="vYv"></output></div>
+    <div class="out">
+      <div><small>Puissance (décroissance seule)</small><b class="big" id="vP"></b></div>
+      <div><small>Part de la puissance initiale</small><b id="vFrac"></b></div>
+      <div><small>Signal depuis 26 milliards de km</small><b id="vLight"></b></div>
+    </div>
+    <canvas id="c3e" role="img" aria-label="Puissance électrique des générateurs en fonction du temps"></canvas>
+    <p class="note" style="margin-bottom:0">Base : 470 W au lancement pour l'ensemble des trois générateurs. La puissance réelle est plus basse encore, car les thermocouples se dégradent aussi. Le signal de la sonde met un jour entier pour atteindre la Terre. À sa vitesse de 17 km/s, elle mettrait environ 75 000 ans pour atteindre l'étoile la plus proche.</p>
+  </div>
+  <p>Avec un vaisseau comme SR-1, le nucléaire change de rôle : on lui demande de pousser. On ne cherche plus à fabriquer des fusées plus performantes, mais d'autres façons de voyager. La chimie reste imbattable pour s'arracher à la Terre, puis une autre propulsion traverse le système solaire.</p>
+</section>
+
+<section id="animations">
+  <div class="kicker">7 · Animations</div>
+  <h2>Voir le propulseur, le vaisseau, la trajectoire et la lumière</h2>
+  <p>Quatre scènes animées. Chacune peut être arrêtée, avancée image par image, accélérée ou ralentie, agrandie à la molette ou avec les boutons de zoom, et déplacée à la souris ou au doigt.</p>
+  <div id="anim"></div>
+</section>
+
+<section id="histoire">
+  <div class="kicker">8 · Repères historiques</div>
+  <h2>Qui a trouvé quoi</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Date</th><th>Scientifique</th><th>Contribution</th><th>Dans cette page</th></tr></thead>
+    <tbody>
+      <tr><td>1604</td><td>Johannes Kepler</td><td>Intensité de la lumière en inverse du carré de la distance</td><td>Panneaux solaires</td></tr>
+      <tr><td>1824</td><td>Sadi Carnot</td><td>Limite de rendement des machines thermiques</td><td>Chaîne d'énergie</td></tr>
+      <tr><td>1879 à 1884</td><td>Josef Stefan, Ludwig Boltzmann</td><td>Rayonnement d'un corps chaud en T⁴</td><td>Radiateurs</td></tr>
+      <tr><td>1897 à 1903</td><td>Konstantin Tsiolkovski</td><td>Équation de la fusée</td><td>Gain de masse</td></tr>
+      <tr><td>1902 à 1903</td><td>Ernest Rutherford, Frederick Soddy</td><td>Loi de la décroissance radioactive</td><td>Générateurs au plutonium</td></tr>
+      <tr><td>1906 à 1929</td><td>Robert Goddard, Konstantin Tsiolkovski, Hermann Oberth</td><td>Premières propositions de propulsion électrique</td><td>Principe</td></tr>
+      <tr><td>1954 à 1955</td><td>Ernst Stuhlinger</td><td>Optimisation d'un vaisseau électrique à source nucléaire</td><td>Vitesse optimale</td></tr>
+      <tr><td>Années 1960</td><td>Harold Kaufman (NASA), Aleksey Morozov (URSS)</td><td>Propulseurs ioniques à grilles et propulseurs à effet Hall</td><td>Propulseur</td></tr>
+      <tr><td>1998</td><td>NASA, sonde Deep Space 1</td><td>Première propulsion ionique comme moteur principal d'une sonde</td><td>Propulseur</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="controle">
+  <div class="kicker">9 · Contrôle</div>
+  <h2>Contrôle des ordres de grandeur</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Valeur</th><th>Calcul</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Xénon à 27 km/s : environ 500 V</td><td>V = m v² / 2q = 496 V</td><td class="ok">confirmé</td></tr>
+      <tr><td>450 kg de xénon par tonne utile pour 10 km/s</td><td>e<sup>10/27</sup> − 1 = 0,448 t</td><td class="ok">confirmé</td></tr>
+      <tr><td>Poussée de 20 kW à 27 km/s : le poids d'une pomme</td><td>F = 2ηP/v<sub>e</sub> = 1,04 N pour η = 0,7, soit 106 g</td><td class="ok">confirmé</td></tr>
+      <tr><td>Gagner 1 km/s sur 12 tonnes</td><td>134 jours pour η = 0,7, 94 jours pour η = 1</td><td class="warn">environ 3 à 4 mois</td></tr>
+      <tr><td>Lumière à Jupiter : 25 fois plus faible</td><td>1/5,2² = 1/27</td><td class="ok">confirmé</td></tr>
+      <tr><td>Vitesse de Voyager 1 : environ 61 000 km/h</td><td>16,9 km/s</td><td class="ok">confirmé</td></tr>
+      <tr><td>Proxima à cette vitesse : environ 75 000 ans</td><td>75 200 ans</td><td class="ok">confirmé</td></tr>
+      <tr><td>Signal depuis 26 milliards de km : un jour</td><td>24,0 heures</td><td class="ok">confirmé</td></tr>
+      <tr><td>Puissance du plutonium après 49 ans</td><td>470 W × 0,5<sup>49/87,7</sup> = 319 W</td><td class="ok">calculé</td></tr>
+      <tr><td>Radiateurs pour 20 kW électriques</td><td>73 kW de chaleur, 53 kW rejetés, 17,7 m² par face</td><td class="ok">calculé</td></tr>
+    </tbody>
+  </table></div>
+  <footer>
+    Méthode : équation de Tsiolkovski, accélération électrostatique d'ions, optimisation de Stuhlinger, cycle de Carnot, loi de Stefan-Boltzmann, loi de décroissance radioactive. Les paramètres des simulations (masses, rendements, températures) sont des valeurs de démonstration, pas les spécifications d'un vaisseau réel. Calculs vérifiés en décembre 2026.
+  </footer>
+</section>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+
+const g0=9.80665, LN10=Math.LN10;
+const $=s=>document.querySelector(s);
+const nf=(x,d=2)=>Number(x).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const val=id=>parseFloat($('#'+id).value);
+
+/* ---------- Dessin de courbes ---------- */
+function chart(cv,o){
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(!W||!H) return;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  c.font='12px '+css('--mono');const lw=Math.max(0,...o.yt.map(y=>c.measureText(o.yf?o.yf(y):String(y)).width));const m={l:Math.max(54,Math.ceil(lw)+30),r:14,t:12,b:36},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const lg=Math.log10;
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*pw;
+  const Y=y=>o.ylog?m.t+ph-(lg(y)-lg(o.y0))/(lg(o.y1)-lg(o.y0))*ph:m.t+ph-(y-o.y0)/(o.y1-o.y0)*ph;
+  const grid=css('--grid'),ink=css('--muted');
+  c.font='12px '+css('--mono');c.lineWidth=1;
+  c.fillStyle=ink;c.textAlign='right';c.textBaseline='middle';
+  for(const y of o.yt){const py=Y(y);c.strokeStyle=grid;c.beginPath();c.moveTo(m.l,py);c.lineTo(m.l+pw,py);c.stroke();c.fillText(o.yf?o.yf(y):y,m.l-7,py);}
+  c.textAlign='center';c.textBaseline='top';
+  for(const x of o.xt){const px=X(x);c.strokeStyle=grid;c.beginPath();c.moveTo(px,m.t);c.lineTo(px,m.t+ph);c.stroke();c.fillText(o.xf?o.xf(x):x,px,m.t+ph+7);}
+  c.fillStyle=ink;c.textAlign='center';c.fillText(o.xl||'',m.l+pw/2,H-14);
+  c.save();c.translate(13,m.t+ph/2);c.rotate(-Math.PI/2);c.textBaseline='top';c.fillText(o.yl||'',0,-4);c.restore();
+  c.save();c.beginPath();c.rect(m.l,m.t,pw,ph);c.clip();
+  for(const h of (o.hlines||[])){const py=Y(h.y);c.strokeStyle=css(h.color);c.setLineDash([6,4]);c.lineWidth=1.5;c.beginPath();c.moveTo(m.l,py);c.lineTo(m.l+pw,py);c.stroke();c.setLineDash([]);
+    c.fillStyle=css(h.color);c.textAlign='left';c.textBaseline='bottom';c.fillText(h.label,m.l+6,py-3);}
+  for(const v of (o.vlines||[])){const px=X(v.x);c.strokeStyle=css('--line');c.setLineDash([3,4]);c.beginPath();c.moveTo(px,m.t);c.lineTo(px,m.t+ph);c.stroke();c.setLineDash([]);
+    c.fillStyle=ink;c.textAlign='left';c.textBaseline='top';c.fillText(v.label,px+4,m.t+3);}
+  for(const s of o.series){c.strokeStyle=css(s.color);c.lineWidth=2.2;c.beginPath();let st=false;
+    for(const p of s.pts){if(!isFinite(p[1])||(o.ylog&&p[1]<=0)){st=false;continue;}const px=X(p[0]),py=Y(p[1]);if(!st){c.moveTo(px,py);st=true;}else c.lineTo(px,py);}c.stroke();}
+  c.restore();
+  for(const k of (o.dots||[])){const px=X(k.x),py=Y(Math.min(Math.max(k.y,o.y0),o.y1));c.fillStyle=css('--surface');c.strokeStyle=css(k.color||'--ink');c.lineWidth=2.5;c.beginPath();c.arc(px,py,5.5,0,7);c.fill();c.stroke();}
+  c.strokeStyle=css('--line');c.lineWidth=1;c.strokeRect(m.l,m.t,pw,ph);
+}
+
+
+const QE=1.602176634e-19,U=1.66053907e-27,SIG=5.670374e-8;
+function ticks(max,n=5){const raw=max/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p,s=m<=1?1:m<=2?2:m<=5?5:10,st=s*p,a=[];for(let v=0;v<=max+1e-9;v+=st)a.push(+v.toFixed(10));return a;}
+const logf=v=>v>=1?nf(v,0):String(v).replace('.',',');
+
+/* 1. Poussée */
+function calcA(){
+  const P=val('aP')*1000,ve=val('aVe')*1000,eta=val('aEta'),M=val('aM')*1000;
+  $('#aPv').textContent=nf(P/1000,0)+' kW';$('#aVev').textContent=nf(ve/1000,0)+' km/s';$('#aEtav').textContent=nf(eta);$('#aMv').textContent=nf(M/1000,0)+' t';
+  const F=2*eta*P/ve,md=F/ve,t1=M*1000/F/86400;
+  $('#aF').textContent=nf(F,2)+' N';$('#aApple').textContent=nf(F/g0*1000,0)+' g';$('#aMd').textContent=nf(md*1e6,0)+' mg/s';
+  $('#aT1').textContent=t1<400?nf(t1,0)+' jours':nf(t1/365.25,1)+' ans';
+  const T=365,pts=[];for(let d=0;d<=T;d+=5){const m=M-md*d*86400;pts.push([d,m>0?ve*Math.log(M/m)/1000:NaN]);}
+  const vmax=pts[pts.length-1][1]||1;
+  chart($('#c3a'),{x0:0,x1:T,y0:0,y1:vmax*1.05,xt:[0,100,200,300],yt:ticks(vmax*1.05,5),xl:'temps de poussée continue (jours)',yl:'vitesse gagnée (km/s)',series:[{pts,color:'--accent'}]});
+}
+['aP','aVe','aEta','aM'].forEach(i=>$('#'+i).addEventListener('input',calcA));
+
+/* 2. Ions */
+function calcI(){
+  const m=parseFloat($('#iGas').value)*U,V=val('iV');
+  $('#iVv').textContent=nf(V,0)+' V';
+  const ve=Math.sqrt(2*QE*V/m);
+  $('#iVe').textContent=nf(ve/1000,1)+' km/s';$('#iIsp').textContent=nf(ve/g0,0)+' s';
+  $('#iV27').textContent=nf(m*27000*27000/(2*QE),0)+' V';
+}
+['iGas','iV'].forEach(i=>$('#'+i).addEventListener('input',calcI));
+
+/* 3. Gain de masse */
+const PR=[['Chimique (RS-25)',4400,'--violet'],['Nucléaire thermique',8500,'--flame'],['Ionique au xénon',27000,'--accent']];
+const pr=(dv,ve)=>Math.exp(dv/ve)-1;
+function calcE(){
+  const dv=val('eDv')*1000;$('#eDvv').textContent=nf(dv/1000,1)+' km/s';
+  $('#etab tbody').innerHTML=PR.map(p=>{const x=pr(dv,p[1]);return `<tr><td>${p[0]}</td><td class="r">${nf(p[1]/1000,1)} km/s</td><td class="r">${x>=1000?nf(x,0):x>=10?nf(x,1):nf(x,2)} t</td></tr>`;}).join('');
+  const mk=ve=>{const a=[];for(let x=0.2;x<=20.001;x+=0.2)a.push([x,pr(x*1000,ve)]);return a;};
+  chart($('#c3b'),{x0:0,x1:20,y0:0.01,y1:1000,ylog:true,xt:[0,5,10,15,20],yt:[0.01,0.1,1,10,100,1000],yf:logf,xl:'gain de vitesse Δv (km/s)',yl:'tonnes de propergol par tonne utile',
+    series:PR.map(p=>({pts:mk(p[1]),color:p[2]})),dots:PR.map(p=>({x:Math.min(dv/1000,20),y:pr(dv,p[1]),color:p[2]}))});
+}
+$('#eDv').addEventListener('input',calcE);
+
+/* 4. Stuhlinger */
+function calcS(){
+  const al=val('sA'),tp=val('sT')*30.44*86400,dv=val('sDv')*1000,eta=val('sEta');
+  $('#sAv').textContent=nf(al,0)+' W/kg';$('#sTv').textContent=nf(val('sT'),0)+' mois';$('#sDvv').textContent=nf(dv/1000,1)+' km/s';$('#sEtav').textContent=nf(eta);
+  const vc=Math.sqrt(2*eta*al*tp);
+  const f=ve=>{const x=Math.exp(-dv/ve);return x-(1-x)*Math.pow(ve/vc,2);};
+  const pts=[];let best=[0,-1];
+  for(let v=1000;v<=80000;v+=500){const y=f(v);pts.push([v/1000,y]);if(y>best[1])best=[v,y];}
+  $('#sVc').textContent=nf(vc/1000,1)+' km/s';
+  if(best[1]>0){$('#sOpt').textContent=nf(best[0]/1000,1)+' km/s';$('#sPay').textContent=nf(best[1]*100,1)+' %';}
+  else{$('#sOpt').textContent='aucune';$('#sPay').textContent='0 %';}
+  const c=f(4400);$('#sChem').textContent=c>0?nf(c*100,1)+' %':'0 % (impossible)';
+  chart($('#c3c'),{x0:0,x1:80,y0:0,y1:1,xt:[0,10,20,30,40,50,60,70,80],yt:[0,0.2,0.4,0.6,0.8,1],yf:v=>nf(v*100,0)+' %',xl:'vitesse d’éjection (km/s)',yl:'charge utile / masse initiale',
+    series:[{pts,color:'--accent'}],dots:best[1]>0?[{x:best[0]/1000,y:best[1],color:'--flame'}]:[]});
+}
+['sA','sT','sDv','sEta'].forEach(i=>$('#'+i).addEventListener('input',calcS));
+
+/* 5. Chaîne d'énergie */
+function calcC(){
+  const Pe=val('cPe'),Tc=val('cTc'),Tf=val('cTf'),phi=val('cPhi');
+  $('#cPev').textContent=nf(Pe,0)+' kW';$('#cTcv').textContent=nf(Tc,0)+' K';$('#cTfv').textContent=nf(Tf,0)+' K';$('#cPhiv').textContent=nf(phi);
+  if(Tf>=Tc-50){['#cCar','#cReal','#cTh','#cQ','#cA'].forEach(i=>$(i).textContent='impossible');return;}
+  const car=1-Tf/Tc,real=phi*car,Pth=Pe/real,Q=Pth-Pe,A=Q*1000/(0.85*SIG*Math.pow(Tf,4));
+  $('#cCar').textContent=nf(car*100,1)+' %';$('#cReal').textContent=nf(real*100,1)+' %';$('#cTh').textContent=nf(Pth,0)+' kW';$('#cQ').textContent=nf(Q,0)+' kW';$('#cA').textContent=nf(A,1)+' m²';
+}
+['cPe','cTc','cTf','cPhi'].forEach(i=>$('#'+i).addEventListener('input',calcC));
+
+/* 6. Solaire */
+function calcR(){
+  const r=val('rR'),eta=val('rEta');
+  $('#rRv').textContent=nf(r,1)+' UA';$('#rEtav').textContent=nf(eta);
+  const S=1361/(r*r),A=20000/(S*eta);
+  $('#rS').textContent=nf(S,0)+' W/m²';$('#rRatio').textContent='1/'+nf(r*r,r*r<10?1:0);$('#rA').textContent=nf(A,0)+' m²';
+  const pts=[];for(let x=0.5;x<=35.01;x+=0.25)pts.push([x,20000/(1361/(x*x)*eta)]);
+  chart($('#c3d'),{x0:0,x1:35,y0:10,y1:100000,ylog:true,xt:[0,5,10,15,20,25,30,35],yt:[10,100,1000,10000,100000],yf:v=>nf(v,0),xl:'distance au Soleil (UA)',yl:'surface de panneaux (m²)',
+    series:[{pts,color:'--flame'}],vlines:[{x:1.52,label:'Mars'},{x:5.2,label:'Jupiter'},{x:9.54,label:'Saturne'},{x:30.07,label:'Neptune'}],dots:[{x:r,y:A,color:'--flame'}]});
+}
+['rR','rEta'].forEach(i=>$('#'+i).addEventListener('input',calcR));
+const LAM=Math.log(2)/87.7;
+function calcV(){
+  const y=val('vY');$('#vYv').textContent=nf(y,0)+' ans';
+  const P=470*Math.exp(-LAM*y);
+  $('#vP').textContent=nf(P,0)+' W';$('#vFrac').textContent=nf(P/470*100,0)+' %';
+  $('#vLight').textContent=nf(25.9e9/299792.458/3600,0)+' heures';
+  const pts=[];for(let x=0;x<=100;x+=2)pts.push([x,470*Math.exp(-LAM*x)]);
+  chart($('#c3e'),{x0:0,x1:100,y0:0,y1:500,xt:[0,20,40,60,80,100],yt:[0,100,200,300,400,500],xl:'années depuis le lancement',yl:'puissance électrique (W)',
+    series:[{pts,color:'--violet'}],vlines:[{x:49,label:'Voyager 1 en 2026'}],dots:[{x:y,y:P,color:'--violet'}]});
+}
+$('#vY').addEventListener('input',calcV);
+
+let animObj=null;function redraw(){calcA();calcE();calcS();calcR();calcV();if(animObj)animObj.redraw();}
+calcI();calcC();redraw();
+
+
+/* ================= Moteur d'animation SVG =================
+   Chaque scène est une fonction pure du temps t : on peut donc l'arrêter, avancer ou reculer image par image,
+   accélérer, ralentir et aller à un instant précis sans dérive. */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,a,p){const e=document.createElementNS(NS,tag);if(a)for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,u)=>a+(b-a)*u,sst=u=>{u=clamp(u,0,1);return u*u*(3-2*u);},mod=(a,n)=>((a%n)+n)%n;
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function mix(c1,c2,u){u=clamp(u,0,1);const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16);const r=Math.round(lerp(a>>16,b>>16,u)),g=Math.round(lerp((a>>8)&255,(b>>8)&255,u)),bl=Math.round(lerp(a&255,b&255,u));return '#'+((1<<24)+(r<<16)+(g<<8)+bl).toString(16).slice(1);}
+function txt(p,x,y,s,o){o=o||{};const e=el('text',{x,y,'font-size':o.size||9,fill:o.fill||'#cfd8e6','text-anchor':o.anchor||'start','font-family':'IBM Plex Sans, system-ui, sans-serif','font-weight':o.weight||400},p);e.textContent=s;if(o.op)e.setAttribute('opacity',o.op);return e;}
+function arrow(p,x1,y1,x2,y2,col,w){const g=el('g',{},p);el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||2},g);const a=Math.atan2(y2-y1,x2-x1),s=7;el('polygon',{points:`${x2},${y2} ${x2-s*Math.cos(a-0.4)},${y2-s*Math.sin(a-0.4)} ${x2-s*Math.cos(a+0.4)},${y2-s*Math.sin(a+0.4)}`,fill:col},g);return g;}
+function starfield(p,n,seed,x0,y0,w,h){const r=rng(seed||3),g=el('g',{},p);for(let i=0;i<n;i++)el('circle',{cx:x0+r()*w,cy:y0+r()*h,r:0.3+r()*0.9,fill:'#e5ebf4',opacity:0.25+r()*0.6},g);return g;}
+/* Flux de particules dont la vitesse dépend de la position (conservation du débit) */
+function stream(g,o){
+  const xs=[],ts=[];let T=0;const step=2;
+  for(let x=o.x0;x<=o.x1;x+=step){xs.push(x);ts.push(T);T+=step/o.v(x);}
+  const rand=rng(o.seed||7),P=[];
+  for(let i=0;i<o.N;i++)P.push({i,lat:rand()*2-1,off:i/o.N*T,c:el('circle',{r:o.r?o.r(i):2},g)});
+  function xAt(tau){let lo=0,hi=ts.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(ts[m]<=tau)lo=m;else hi=m;}const u=(tau-ts[lo])/((ts[hi]-ts[lo])||1);return xs[lo]+(xs[hi]-xs[lo])*u;}
+  return {T,update(t){for(const p of P){const x=xAt(mod(t*(o.flow||1)+p.off,T));p.c.setAttribute('cx',x.toFixed(1));p.c.setAttribute('cy',o.pos(x,p.i,p.lat).toFixed(1));p.c.setAttribute('fill',o.col(x,p.i));p.c.setAttribute('opacity',(o.op?o.op(x):1).toFixed(2));if(o.rad)p.c.setAttribute('r',o.rad(x,p.i).toFixed(1));}}};
+}
+
+
+/* ===== Images partagées : planètes, soleil, introduction « fusée puis zoom » ===== */
+let _gid=0;
+function sphere(p,cx,cy,r,c1,c2,o){o=o||{};const id='sph'+(++_gid),d=el('defs',{},p),g=el('radialGradient',{id,cx:'35%',cy:'35%',r:'75%'},d);el('stop',{offset:'0%','stop-color':c1},g);el('stop',{offset:'100%','stop-color':c2},g);
+  const gr=el('g',{},p);if(o.glow)el('circle',{cx,cy,r:r*1.14,fill:o.glow,opacity:0.22},gr);
+  const c=el('circle',{cx,cy,r,fill:'url(#'+id+')'},gr);
+  if(o.bands){const cid='clp'+id,cp=el('clipPath',{id:cid},d);el('circle',{cx,cy,r},cp);const bg=el('g',{'clip-path':'url(#'+cid+')'},gr);o.bands.forEach((b,i)=>el('rect',{x:cx-r,y:cy+b[0]*r,width:2*r,height:b[1]*r,fill:b[2],opacity:0.55},bg));}
+  if(o.clouds){o.clouds.forEach(b=>el('ellipse',{cx:cx+b[0]*r,cy:cy+b[1]*r,rx:b[2]*r,ry:b[3]*r,fill:'#fff',opacity:0.35},gr));}
+  return gr;}
+const earthImg=(p,x,y,r)=>sphere(p,x,y,r,'#8cc4ff','#173f84',{glow:'#7fb8ff',clouds:[[-0.3,-0.2,0.35,0.08],[0.25,0.15,0.4,0.07],[-0.1,0.45,0.3,0.06],[0.3,-0.5,0.25,0.05]]});
+const marsImg=(p,x,y,r)=>sphere(p,x,y,r,'#f4955f','#9a3a1a',{glow:'#ff9a62'});
+const jupiterImg=(p,x,y,r)=>sphere(p,x,y,r,'#f0d3a8','#9a6a3a',{glow:'#e8c9a0',bands:[[-0.55,0.12,'#b07a46'],[-0.25,0.14,'#c99c68'],[0.05,0.12,'#a8703c'],[0.35,0.16,'#d5aa78'],[0.65,0.1,'#a8703c']]});
+const moonImg=(p,x,y,r)=>sphere(p,x,y,r,'#e8eaee','#7d828c');
+function sunImg(p,x,y,r){const id='sun'+(++_gid),d=el('defs',{},p),g=el('radialGradient',{id},d);el('stop',{offset:'0%','stop-color':'#fffbe0'},g);el('stop',{offset:'55%','stop-color':'#ffd166'},g);el('stop',{offset:'80%','stop-color':'#ff9a42'},g);el('stop',{offset:'100%','stop-color':'#ff7a2a'},g);
+  const gr=el('g',{},p);const gl=el('radialGradient',{id:id+'g'},d);el('stop',{offset:'60%','stop-color':'#ffb347','stop-opacity':0.5},gl);el('stop',{offset:'100%','stop-color':'#ff9a62','stop-opacity':0},gl);
+  el('circle',{cx:x,cy:y,r:r*1.6,fill:'url(#'+id+'g)'},gr);el('circle',{cx:x,cy:y,r,fill:'url(#'+id+')'},gr);return gr;}
+function withIntro(sc,o){
+  const orig=sc.build,od=sc.duration;
+  sc.duration=(od||o.loop||20)+o.T;
+  sc.build=function(W){
+    const w=el('g',{},W),intro=el('g',{},W),G=el('g',{},intro);
+    const labs=o.draw(G)||[];const inst=orig.call(sc,w);const end=o.end||[400,225];
+    return {update(t,k){
+      const u=sst((t-o.hold)/(o.T-1-o.hold)),s=1+u*(o.zoom-1),tg=o.target,cx=lerp(tg[0],end[0],u),cy=lerp(tg[1],end[1],u);
+      G.setAttribute('transform',`translate(${cx.toFixed(2)} ${cy.toFixed(2)}) scale(${s.toFixed(3)}) translate(${-tg[0]} ${-tg[1]})`);
+      labs.forEach(l=>l.setAttribute('opacity',(1-sst((t-o.hold+0.5)/1.2)).toFixed(2)));
+      intro.setAttribute('opacity',(1-sst((t-(o.T-1.4))/1.2)).toFixed(2));w.setAttribute('opacity',sst((t-(o.T-1))/1.2).toFixed(2));
+      inst.update(Math.max(0,t-o.T),k);},
+     info(t){return t<o.T-0.5?o.info(t):inst.info(Math.max(0,t-o.T));}};};
+  return sc;}
+
+function mountAnim(root,scenes){
+  const SPEEDS=[0.1,0.25,0.5,1,2,4,10,30];
+  const ENDS={moteur:'Moteur en régime : la fusée est prête à décoller.',ascension:'Mise en orbite atteinte : fin de l’ascension.',systeme:'Capture réussie : la fusée est en orbite autour de Mars.',galaxie:'Arrivée près de Proxima du Centaure : le voyage est terminé.',
+    fission:'Réaction terminée : tous les noyaux ont fissionné.',orion:'Fin de la séquence d’impulsions : le vaisseau a pris sa vitesse.',nerva:'Poussée établie : la fusée nucléaire est en croisière.',fusion:'Chaîne terminée : l’hélium est formé et l’énergie est libérée.',voyage:'Capture réussie : le vaisseau est en orbite autour de Mars.',
+    ion:'Poussée continue établie : le vaisseau accélère sans interruption.',vaisseau:'Fin : réacteur, convertisseur et radiateurs sont en régime permanent.',spirale:'Arrivée : le vaisseau a atteint Mars.',lumiere:'Fin : plus on s’éloigne du Soleil, plus la même lumière se dilue (÷ d²).'};
+  root.innerHTML=`<div class="anim-tabs" role="tablist" aria-label="Scènes"></div>
+  <div class="anim-stage"><svg class="anim-svg" viewBox="0 0 800 450" tabindex="0" role="img" aria-label="Animation interactive"><rect width="800" height="450" fill="#070b14"/><g class="vp"></g></svg><div class="anim-end" hidden></div></div>
+  <div class="anim-hud" aria-live="off"></div>
+  <div class="anim-bar">
+    <div class="anim-row"><button type="button" class="main" data-a="play">⏸ Pause</button><button type="button" data-a="prev" aria-label="Image précédente">◀ Image</button><button type="button" data-a="next" aria-label="Image suivante">Image ▶</button><button type="button" data-a="restart">↺ Début</button>
+      <span class="grp"><label for="anSpeed">Vitesse</label><input id="anSpeed" type="range" min="0" max="7" step="1" value="3"><output id="anSpeedV">×1</output></span></div>
+    <div class="anim-row"><span class="grp"><label for="anZoom">Zoom</label><button type="button" data-a="zout" aria-label="Zoom arrière">−</button><input id="anZoom" type="range" min="0" max="100" step="1" value="30"><button type="button" data-a="zin" aria-label="Zoom avant">+</button><output id="anZoomV">×1</output><button type="button" data-a="zreset">Recentrer</button></span>
+      <span class="grp scrubgrp" style="flex:1 1 260px"><label for="anScrub">Instant</label><input id="anScrub" class="scrub" type="range" min="0" max="1" step="0.01" value="0"><output id="anTime" style="min-width:64px"></output></span></div>
+  </div>
+  <p class="anim-hint">Glissez pour déplacer l'image. Cliquez dessus, puis molette ou touches + et − pour zoomer, espace pour lancer ou arrêter, flèches gauche et droite pour avancer ou reculer image par image.</p>
+  <p class="anim-desc"></p>`;
+  const $a=s=>root.querySelector(s);
+  const endB=$a('.anim-end'),tabs=$a('.anim-tabs'),svg=$a('.anim-svg'),vp=$a('.vp'),hud=$a('.anim-hud'),desc=$a('.anim-desc');
+  const bPlay=$a('[data-a=play]'),spd=$a('#anSpeed'),spdV=$a('#anSpeedV'),zm=$a('#anZoom'),zmV=$a('#anZoomV'),scr=$a('#anScrub'),tm=$a('#anTime');
+  let autoCam=false,sc=null,inst=null,cur=-1,t=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,sIdx=3,k=1,tx=0,ty=0,lastTs=0,raf=0,visible=true;
+  const zmin=()=>(sc&&sc.zoomMin)||0.3;
+  const zmax=()=>(sc&&sc.zoomMax)||30;
+  const k2s=kk=>100*Math.log(kk/zmin())/Math.log(zmax()/zmin()),s2k=s=>zmin()*Math.pow(zmax()/zmin(),s/100);
+  scenes.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected','false');b.textContent=s.name;b.addEventListener('click',()=>select(i));tabs.appendChild(b);});
+  function setView(v){k=v.k;tx=400-k*v.cx;ty=225-k*v.cy;}
+  function apply(){vp.setAttribute('transform',`translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k.toFixed(4)})`);zm.value=k2s(k);zmV.textContent='×'+(k<10?k.toFixed(1):k.toFixed(0)).replace('.',',');}
+  function zoomAt(f,cx,cy){autoCam=false;const nk=clamp(k*f,zmin(),zmax());f=nk/k;tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;k=nk;apply();draw();}
+  function select(i){
+    cur=i;sc=scenes[i];vp.innerHTML='';setPlaying(true);inst=sc.build(vp);t=0;if(!(sc.duration>0)&&inst&&inst.duration>0)sc.duration=inst.duration;
+    sIdx=sc.speed!=null?sc.speed:3;spd.value=sIdx;spdV.textContent='×'+SPEEDS[sIdx];
+    autoCam=!!(inst&&inst.camera);setView(sc.view||{k:1,cx:400,cy:225});
+    [...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i?'true':'false'));
+    desc.textContent=sc.desc||'';
+    const hasD=sc.duration&&isFinite(sc.duration);scr.parentNode.style.visibility=hasD?'visible':'hidden';if(hasD){scr.max=sc.duration;}
+    svg.setAttribute('aria-label','Animation : '+sc.name);
+    apply();draw();
+  }
+  function fmt(x){return x.toFixed(1).replace('.',',')+' s';}
+  function draw(){
+    if(!inst)return;
+    if(autoCam&&inst.camera){setView(inst.camera(t));apply();}
+    inst.update(t,k);
+    hud.textContent=inst.info?inst.info(t):'';
+    const atEnd=!!(sc.duration&&isFinite(sc.duration)&&t>=sc.duration-1e-6);
+    endB.hidden=!atEnd;if(atEnd)endB.textContent='■ '+(sc.end||(inst&&inst.end)||ENDS[sc.id]||'Fin de la séquence')+'  ·  ↺ Début pour rejouer';
+    if(sc.duration&&isFinite(sc.duration)){scr.value=t;tm.textContent=fmt(t)+' / '+fmt(sc.duration);}
+    else{tm.textContent=fmt(t);}
+  }
+  function frame(ts){
+    raf=requestAnimationFrame(frame);
+    const dt=Math.min(0.1,(ts-lastTs)/1000||0);lastTs=ts;
+    if(playing&&inst){t+=dt*SPEEDS[sIdx];if(sc.duration&&isFinite(sc.duration)&&t>=sc.duration){t=sc.duration;setPlaying(false);}draw();}
+  }
+  function setPlaying(p){playing=p;bPlay.textContent=p?'⏸ Pause':'▶ Lecture';}
+  function step(dir){setPlaying(false);const d=sc.step||0.05;t+=dir*d;t=Math.max(0,t);if(sc.duration&&isFinite(sc.duration))t=Math.min(t,sc.duration);draw();}
+  root.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='play'){if(!playing&&sc.duration&&t>=sc.duration-1e-6)t=0;setPlaying(!playing);}
+    else if(a==='prev')step(-1);else if(a==='next')step(1);
+    else if(a==='restart'){t=0;draw();}
+    else if(a==='zin')zoomAt(1.4,400,225);else if(a==='zout')zoomAt(1/1.4,400,225);
+    else if(a==='zreset'){autoCam=!!(inst&&inst.camera);setView(sc.view||{k:1,cx:400,cy:225});apply();draw();}});
+  spd.addEventListener('input',()=>{sIdx=+spd.value;spdV.textContent='×'+SPEEDS[sIdx];});
+  zm.addEventListener('input',()=>{const nk=s2k(+zm.value);zoomAt(nk/k,400,225);});
+  scr.addEventListener('input',()=>{t=+scr.value;draw();});
+  function pt(e){const r=svg.getBoundingClientRect();return [(e.clientX-r.left)/r.width*800,(e.clientY-r.top)/r.height*450];}
+  let drag=null;
+  svg.addEventListener('pointerdown',e=>{svg.focus({preventScroll:true});svg.setPointerCapture(e.pointerId);const p=pt(e);autoCam=false;drag={x:p[0],y:p[1],tx,ty};});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);tx=drag.tx+p[0]-drag.x;ty=drag.ty+p[1]-drag.y;apply();});
+  svg.addEventListener('pointerup',()=>{drag=null;});svg.addEventListener('pointercancel',()=>{drag=null;});
+  svg.addEventListener('wheel',e=>{if(document.activeElement!==svg)return;e.preventDefault();const p=pt(e);zoomAt(Math.exp(-e.deltaY*0.0015),p[0],p[1]);},{passive:false});
+  svg.addEventListener('keydown',e=>{
+    if(e.key===' '){e.preventDefault();if(!playing&&sc.duration&&t>=sc.duration-1e-6)t=0;setPlaying(!playing);}
+    else if(e.key==='ArrowRight'){e.preventDefault();step(1);}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1);}
+    else if(e.key==='+'||e.key==='='){zoomAt(1.4,400,225);}else if(e.key==='-'){zoomAt(1/1.4,400,225);}
+    else if(e.key==='0'){autoCam=!!(inst&&inst.camera);setView(sc.view||{k:1,cx:400,cy:225});apply();draw();}});
+  if('IntersectionObserver' in window){new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible&&!raf){lastTs=performance.now();raf=requestAnimationFrame(frame);}else if(!visible){cancelAnimationFrame(raf);raf=0;}}).observe(root);}
+  setPlaying(playing);
+  const first=scenes.findIndex(s=>!s.hidden);select(first<0?0:first);
+  lastTs=performance.now();raf=requestAnimationFrame(frame);
+  return {refresh(id){if(sc&&sc.id===id){const tt=t,pl=playing,sv={k,tx,ty,si:sIdx};select(cur);setPlaying(pl);k=sv.k;tx=sv.tx;ty=sv.ty;sIdx=sv.si;spd.value=sIdx;spdV.textContent='×'+SPEEDS[sIdx];t=tt;apply();draw();}},redraw(){if(inst)draw();}};
+}
+
+/* ================= Scènes partie 3 ================= */
+const SC3=[];
+/* --- 1. Propulseur ionique à grilles --- */
+SC3.push({id:'ion',name:'Propulseur ionique',speed:3,zoomMax:14,step:0.05,
+desc:'Propulseur à grilles (Kaufman, années 1960 ; Stuhlinger a posé le principe en 1954). Le xénon, gaz lourd, entre dans la chambre : des électrons le percutent et lui arrachent un électron. Les ions Xe⁺ sont attirés par la grille négative et accélérés par la tension : vₑ = √(2qV/m), soit environ 27 km/s pour 500 V. Un neutraliseur rejette des électrons dans le jet pour que le vaisseau ne se charge pas.',
+build(w){
+  starfield(w,50,12,0,0,800,450);
+  el('rect',{x:20,y:190,width:96,height:80,rx:12,fill:'#2a3550',stroke:'#98a5bb','stroke-width':1.5},w);txt(w,68,226,'Xénon',{anchor:'middle',size:11,weight:600});txt(w,68,242,'réservoir',{anchor:'middle',size:8,fill:'#98a5bb'});
+  el('rect',{x:140,y:150,width:240,height:150,fill:'#141d2c',stroke:'#98a5bb','stroke-width':2},w);
+  el('rect',{x:222,y:150,width:6,height:150,fill:'none'},w);
+  el('rect',{x:370,y:150,width:8,height:150,fill:'#cdb98a'},w);el('rect',{x:405,y:150,width:8,height:150,fill:'#8ea0b8'},w);
+  for(let k=0;k<7;k++){el('rect',{x:370,y:158+k*20,width:8,height:5,fill:'#0d1420'},w);el('rect',{x:405,y:158+k*20,width:8,height:5,fill:'#0d1420'},w);}
+  txt(w,374,142,'Grille +',{anchor:'middle',size:8,fill:'#ffd9a0'});txt(w,409,142,'Grille −',{anchor:'middle',size:8,fill:'#cfd8e6'});txt(w,392,318,'500 V',{anchor:'middle',size:9,fill:'#ffe08a',weight:600});
+  txt(w,235,142,'Chambre d’ionisation',{anchor:'middle',size:9,weight:600});
+  el('path',{d:'M116,230 H140',stroke:'#98a5bb','stroke-width':3,fill:'none'},w);
+  el('rect',{x:455,y:95,width:36,height:20,rx:4,fill:'#4a5a78',stroke:'#98a5bb'},w);txt(w,473,88,'Neutraliseur',{anchor:'middle',size:8});
+  const ion=el('circle',{cx:240,cy:225,r:12,fill:'none',stroke:'#fff3c4','stroke-width':1.5,opacity:0.0},w);
+  el('line',{x1:236,y1:155,x2:236,y2:296,stroke:'#4cc3dc','stroke-width':0.8,'stroke-dasharray':'3 3',opacity:0.6,class:'ns'},w);txt(w,236,310,'ionisation',{anchor:'middle',size:7,fill:'#4cc3dc'});
+  const s=stream(w,{N:80,x0:120,x1:800,seed:17,v:x=>x<378?24:x<410?lerp(24,230,sst((x-378)/32)):230,
+    pos:(x,i,lat)=>x<378?225+lat*58:225+lat*(58+(x-410)*0.06),col:x=>x<236?'#aab6cc':'#4cc3dc',r:()=>2.8,op:x=>x<650?1:Math.max(0.05,1-(x-650)/150)});
+  const el_=[];const rr=rng(4);for(let i=0;i<22;i++)el_.push({a:rr()*6.28,b:rr()*6.28,c:el('circle',{r:1.5,fill:'#ffe08a'},w)});
+  const be=[];for(let i=0;i<10;i++)be.push(el('circle',{r:1.5,fill:'#ffe08a'},w));
+  arrow(w,350,395,170,395,'#ff6b6b',3);txt(w,260,385,'Poussée sur le vaisseau (≈ 1 N pour 20 kW)',{anchor:'middle',size:9,fill:'#ff9b9b',weight:600});
+  arrow(w,500,395,780,395,'#4cc3dc',3);txt(w,640,385,'Jet d’ions : vₑ ≈ 27 km/s',{anchor:'middle',size:9,fill:'#9be3f3',weight:600});
+  return {update(t){s.update(t);el_.forEach((e,i)=>{e.c.setAttribute('cx',(240+80*Math.sin(t*5+e.a)*Math.cos(e.b+t*1.3)).toFixed(1));e.c.setAttribute('cy',(225+60*Math.sin(t*3.7+e.b)).toFixed(1));});
+    be.forEach((c,i)=>{const u=mod(t*0.6+i/10,1);c.setAttribute('cx',(473+u*160).toFixed(1));c.setAttribute('cy',(115+u*(225-115)*(1-u*0.1)).toFixed(1));c.setAttribute('opacity',(1-u*0.6).toFixed(2));});
+    ion.setAttribute('opacity',(0.6*Math.max(0,Math.sin(t*7))).toFixed(2));},
+    info(t){return 'Énergie d’un ion : qV = 500 eV → vₑ = √(2qV/m) avec m = 2,18·10⁻²⁵ kg : ≈ 27 km/s, six fois les gaz d’une fusée chimique. Poussée F = 2ηP/vₑ ≈ 1 N pour 20 kW (η = 0,7).';}};
+}});
+/* --- 2. Vaisseau à propulsion électrique nucléaire --- */
+SC3.push({id:'vaisseau',name:'Vaisseau complet',speed:3,zoomMax:10,step:0.05,duration:20,
+desc:'La chaîne d’énergie : le réacteur produit de la chaleur (≈ 1 100 K), un convertisseur en tire de l’électricité (au mieux la moitié du rendement de Carnot, 1824), et le reste doit être évacué par de grands radiateurs (loi de Stefan-Boltzmann), qui rayonnent à 500 K. L’électricité alimente les propulseurs ioniques ; le bouclier protège la cabine. Pour 20 kW électriques : environ 73 kW thermiques et 53 kW de chaleur à rejeter.',
+build(w){
+  earthImg(w,40,500,120);marsImg(w,745,70,26);txt(w,745,108,'Mars',{anchor:'middle',size:10,fill:'#ff9b85'});txt(w,95,385,'Terre',{size:10,fill:'#9ec0ff'});
+  const stars=[];const r=rng(8);for(let i=0;i<60;i++)stars.push({x:r()*800,y:r()*450,s:0.5+r(),c:el('circle',{r:0.5+r()*0.7,fill:'#e5ebf4',opacity:0.35+r()*0.5},w)});
+  el('rect',{x:120,y:221,width:600,height:8,fill:'#6d7c95'},w);
+  // radiateurs
+  const rad=[];for(let k=0;k<3;k++){const x=215+k*75;[[-1],[1]].forEach(([sg])=>{rad.push(el('rect',{x:x,y:sg<0?119:229,width:62,height:100,fill:'#ff9a62',opacity:0.5,stroke:'#ffb890'},w));});}
+  txt(w,300,100,'Radiateurs : 500 K, chaleur rejetée ≈ 53 kW',{anchor:'middle',size:9,fill:'#ffb890',weight:600});
+  // réacteur et bouclier
+  el('polygon',{points:'560,200 640,170 640,280 560,250',fill:'#3d4f6e',stroke:'#98a5bb'},w);txt(w,600,300,'Bouclier',{anchor:'middle',size:8});
+  const rc=el('rect',{x:640,y:196,width:44,height:58,rx:6,fill:'#ff6b3a',stroke:'#ffb890'},w);txt(w,662,288,'Réacteur 1 100 K',{anchor:'middle',size:9,weight:600});
+  el('rect',{x:700,y:196,width:50,height:58,rx:8,fill:'#cfd8e6',stroke:'#8ea0b8'},w);txt(w,725,230,'Cabine',{anchor:'middle',size:8,fill:'#1d2839'});
+  el('rect',{x:470,y:204,width:60,height:42,rx:6,fill:'#27334a',stroke:'#98a5bb'},w);txt(w,500,229,'Convertisseur',{anchor:'middle',size:7});txt(w,500,262,'≈ 73 kW → 20 kWe',{anchor:'middle',size:8,fill:'#ffe08a'});
+  el('rect',{x:140,y:200,width:50,height:50,rx:6,fill:'#27334a',stroke:'#98a5bb'},w);txt(w,165,230,'Propulseurs',{anchor:'middle',size:7});txt(w,165,268,'ioniques',{anchor:'middle',size:8,fill:'#98a5bb'});
+  const flows=[];const mkd=(col,n)=>{const a=[];for(let i=0;i<n;i++)a.push(el('circle',{r:2.2,fill:col},w));return a;};
+  const heat=mkd('#ff6b3a',8),elec=mkd('#ffe08a',10),waste=mkd('#ff9a62',12),beam=mkd('#4cc3dc',20);
+  txt(w,60,110,'Les ions repartent vers la gauche,',{size:9,fill:'#9be3f3'});txt(w,60,124,'le vaisseau accélère vers la droite',{size:9,fill:'#9be3f3'});
+  arrow(w,300,355,500,355,'#ffe08a',3);txt(w,400,347,'accélération ≈ 9·10⁻⁵ m/s²',{anchor:'middle',size:9,fill:'#ffe08a'});
+  return {update(t){stars.forEach(s=>{s.c.setAttribute('cx',mod(s.x-t*14*s.s,800));s.c.setAttribute('cy',s.y);});
+    rc.setAttribute('opacity',(0.85+0.1*Math.sin(t*4)).toFixed(2));
+    heat.forEach((c,i)=>{const u=mod(t*0.5+i/8,1);c.setAttribute('cx',(640-u*110).toFixed(1));c.setAttribute('cy',(225+3*Math.sin(u*20)).toFixed(1));});
+    elec.forEach((c,i)=>{const u=mod(t*0.6+i/10,1);c.setAttribute('cx',(470-u*280).toFixed(1));c.setAttribute('cy',225);});
+    waste.forEach((c,i)=>{const u=mod(t*0.45+i/12,1),k=i%6,tx=215+(k%3)*75+30,up=k<3;c.setAttribute('cx',(500+(tx-500)*Math.min(1,u*1.4)).toFixed(1));c.setAttribute('cy',(up?225-(225-170)*u:225+(55)*u).toFixed(1));c.setAttribute('opacity',(1-u*0.7).toFixed(2));});
+    beam.forEach((c,i)=>{const u=mod(t*1.2+i/20,1);c.setAttribute('cx',(140-u*140).toFixed(1));c.setAttribute('cy',(225+((i*37)%21-10)*(0.4+u)).toFixed(1));c.setAttribute('opacity',(1-u*0.8).toFixed(2));});},
+    info(t){return 'Chaleur du réacteur → électricité (≈ 27 % de rendement) → ions éjectés à 27 km/s. Le rendement thermique est limité par Carnot : η ≤ 1 − T_f/T_c ; ici 0,5 × (1 − 500/1 100) ≈ 0,27.';}};
+}});
+/* --- 3. Spirale Terre-Mars --- */
+SC3.push({id:'spirale',name:'Terre → Mars',speed:3,zoomMax:15,step:0.02,
+desc:'Trajectoire de poussée continue, calculée ici par intégration numérique (loi de Newton, gravitation du Soleil) avec une accélération constante de 8,6·10⁻⁵ m/s² dirigée le long de la vitesse. Le vaisseau s’éloigne en spirale (Tsien, 1953 ; Stuhlinger) et rejoint l’orbite de Mars après environ deux ans. La caméra zoome sur la Terre au départ, suit le voyage, puis zoome sur Mars (« Recentrer » la remet en automatique). Une seconde d’animation vaut 0,1 an. Le vaisseau n’est pas le seul à tourner : la Terre et Mars aussi, à leurs propres vitesses (Kepler).',
+build(w){
+  const mu=4*Math.PI*Math.PI,a=0.573,dt=0.0005,S=118;let x=1,y=0,vx=0,vy=2*Math.PI,tt=0,th=0,ph=0;const tr=[[0,1,0,0]];
+  let thU=0,prev=0;let n=0;
+  while(tt<4){const r=Math.hypot(x,y),v=Math.hypot(vx,vy);vx+=(-mu*x/r**3+a*vx/v)*dt;vy+=(-mu*y/r**3+a*vy/v)*dt;x+=vx*dt;y+=vy*dt;tt+=dt;const ang=Math.atan2(y,x);let d=ang-prev;if(d<-Math.PI)d+=2*Math.PI;if(d>Math.PI)d-=2*Math.PI;thU+=d;prev=ang;n++;if(n%10===0)tr.push([tt,x,y,Math.hypot(vx,vy)]);if(Math.hypot(x,y)>=1.524)break;}
+  const T=tt,wM=2*Math.PI/Math.pow(1.524,1.5),phi=thU-wM*T;
+  const px=u=>400+u*S,py=u=>225-u*S;
+  const bg=el('g',{},w);{const rs=rng(77);for(let i=0;i<420;i++)el('circle',{cx:400+(rs()-0.5)*3000,cy:225+(rs()-0.5)*2000,r:0.4+rs()*0.9,fill:'#e5ebf4',opacity:(0.25+rs()*0.6).toFixed(2)},bg);}
+  [1,1.524].forEach(R=>el('circle',{cx:400,cy:225,r:R*S,fill:'none',stroke:'#2e4060','stroke-dasharray':'3 4','stroke-width':0.8,class:'ns'},w));
+  sunImg(w,400,225,9);txt(w,400,251,'Soleil',{anchor:'middle',size:7,fill:'#ffe9a8'});
+  const path=tr.map(q=>px(q[1]).toFixed(1)+','+py(q[2]).toFixed(1));
+  el('polyline',{points:path.join(' '),fill:'none',stroke:'#4cc3dc','stroke-opacity':0.25,'stroke-width':1.2,class:'ns'},w);
+  const trail=el('polyline',{fill:'none',stroke:'#4cc3dc','stroke-width':2,class:'ns'},w);
+  const E=el('g',{},w);earthImg(E,0,0,4.6);txt(E,7,-5,'Terre',{size:8,fill:'#9ec0ff'});
+  const M=el('g',{},w);marsImg(M,0,0,3.8);txt(M,7,-5,'Mars',{size:8,fill:'#ff9b85'});
+  const sh=el('g',{},w);el('polygon',{points:'-7,-2.4 3,-2.4 8,0 3,2.4 -7,2.4',fill:'#e5ebf4',stroke:'#8ea0b8','stroke-width':0.4},sh);el('polygon',{points:'-7,-2.4 -10,-5 -4,-2.4',fill:'#cfd8e6'},sh);el('polygon',{points:'-7,2.4 -10,5 -4,2.4',fill:'#cfd8e6'},sh);const fl=el('line',{x1:-7,y1:0,x2:-16,y2:0,stroke:'#4cc3dc','stroke-width':1.8},sh);
+  const Tend=T+0.4,Tsec=Tend*10;
+  const state=ty=>{const tp=Math.min(ty,T);let i=0;while(i<tr.length-2&&tr[i+1][0]<=tp)i++;const A=tr[i],B=tr[i+1],u=clamp((tp-A[0])/((B[0]-A[0])||1),0,1);return {i,x:lerp(A[1],B[1],u),y:lerp(A[2],B[2],u),v:lerp(A[3],B[3],u),vx:B[1]-A[1],vy:B[2]-A[2]};};
+  const camera=ts=>{const ty=Math.min(ts/10,T),E=[px(Math.cos(2*Math.PI*ty)),py(Math.sin(2*Math.PI*ty))],Mp=[px(1.524*Math.cos(phi+wM*ty)),py(1.524*Math.sin(phi+wM*ty))];
+    if(ty<0.1)return {k:9,cx:E[0],cy:E[1]};if(ty<0.45){const u=(ty-0.1)/0.35;return {k:Math.exp(lerp(Math.log(9),Math.log(1.25),sst(u))),cx:lerp(E[0],400,sst(u)),cy:lerp(E[1],225,sst(u))};}
+    if(ty<T-0.35)return {k:1.25,cx:400,cy:225};const u=(ty-T+0.35)/0.45;return {k:Math.exp(lerp(Math.log(1.25),Math.log(12),sst(u))),cx:lerp(400,Mp[0],sst(u)),cy:lerp(225,Mp[1],sst(u))};};
+  return {duration:Tsec,camera,end:`Arrivée à Mars après ${Math.round(T*365.25)} jours (≈ ${Math.round(T*12)} mois). Cette lenteur est le prix de la poussée faible, mais les ions éjectés à 27 km/s n’exigent que ≈ 19 % de la masse en propergol, contre ≈ 44 % en nucléaire thermique et ≈ 66 % en chimique (transfert lent) : beaucoup plus de charge utile.`,
+    update(ts,k){bg.setAttribute('transform',`translate(400 225) scale(${(1/k).toFixed(5)}) translate(-400 -225)`);const ty=Math.min(ts/10,T),s=state(ty);
+      E.setAttribute('transform',`translate(${px(Math.cos(2*Math.PI*ty)).toFixed(1)} ${py(Math.sin(2*Math.PI*ty)).toFixed(1)}) scale(${(1.6/Math.sqrt(k)).toFixed(3)})`);
+      M.setAttribute('transform',`translate(${px(1.524*Math.cos(phi+wM*ty)).toFixed(1)} ${py(1.524*Math.sin(phi+wM*ty)).toFixed(1)}) scale(${(1.6/Math.sqrt(k)).toFixed(3)})`);
+      const ang=Math.atan2(-s.vy,s.vx)*180/Math.PI;const uo=clamp((ty-(T-0.3))/0.3,0,1),of=uo*3.4*1.6/Math.sqrt(k);sh.setAttribute('transform',`translate(${(px(s.x)-of).toFixed(1)} ${(py(s.y)-of*0.6).toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${(1.1/k*(1+uo*1.2)).toFixed(4)})`);
+      fl.setAttribute('opacity',ty<T?1:0);
+      trail.setAttribute('points',path.slice(0,s.i+2).join(' '));},
+    info(ts){const ty=Math.min(ts/10,T),s=state(ty),r=Math.hypot(s.x,s.y),dv=0.573*1.496e11/Math.pow(3.15576e7,2)*Math.min(ty,T)*3.15576e7/1000;return `t = ${nf(ty,2)} an (${nf(ty*12,0)} mois) · distance au Soleil ${nf(r,2)} UA · vitesse ${nf(s.v*4.7405,1)} km/s · Δv cumulé ≈ ${nf(dv,1)} km/s`;}};
+}});
+/* --- 4. Lumière du Soleil, loi en 1/r² --- */
+SC3.push({id:'lumiere',name:'Lumière et distance',speed:3,zoomMax:10,step:0.05,duration:12,
+desc:'Le flux solaire se répartit sur une sphère de plus en plus grande : à distance double, la même lumière couvre une surface quatre fois plus grande (loi de l’inverse du carré, Kepler 1604 ; Bouguer 1729). Chaque cellule solaire reçoit donc 4 fois moins à 2 UA, 9 fois moins à 3 UA. C’est pourquoi les panneaux solaires ne conviennent plus loin du Soleil, et qu’il faut un réacteur.',
+build(w){
+  starfield(w,40,15,0,0,800,450);
+  jupiterImg(w,760,110,34);txt(w,760,160,'Jupiter',{anchor:'middle',size:10,fill:'#e8c9a0'});txt(w,760,174,'5,2 UA : ≈ 50 W/m²',{anchor:'middle',size:8,fill:'#ffe08a'});
+  const s=36,X0=70,DX=190;
+  const P=(d,u,wv)=>[X0+d*DX*0.9+wv*s*0.5,238-u*s-wv*s*0.32-0];
+  sunImg(w,X0,238,14);txt(w,X0,276,'Soleil',{anchor:'middle',size:9,fill:'#ffe9a8'});
+  const frames=[[1,'1 UA','1 361 W/m²'],[2,'2 UA','340 W/m²'],[3,'3 UA','151 W/m²']];
+  frames.forEach(([d,l,f])=>{const h=d/2;const c=[P(d,-h,-h),P(d,-h,h),P(d,h,h),P(d,h,-h)];
+    el('polygon',{points:c.map(q=>q.join(',')).join(' '),fill:'rgba(76,195,220,0.07)',stroke:'#4cc3dc','stroke-width':1},w);
+    for(let k=1;k<d;k++){const a=P(d,-h+k,-h),b=P(d,-h+k,h);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#4cc3dc','stroke-width':0.6,opacity:0.6},w);const a2=P(d,-h,-h+k),b2=P(d,h,-h+k);el('line',{x1:a2[0],y1:a2[1],x2:b2[0],y2:b2[1],stroke:'#4cc3dc','stroke-width':0.6,opacity:0.6},w);}
+    const cc=[P(d,-h,-h),P(d,-h,-h+1),P(d,-h+1,-h+1),P(d,-h+1,-h)];el('polygon',{points:cc.map(q=>q.join(',')).join(' '),fill:'rgba(255,208,100,0.45)',stroke:'#ffd166','stroke-width':1.2},w);
+    const lb=P(d,-h,0);txt(w,lb[0]-6,lb[1]+30,l,{anchor:'middle',size:11,weight:600});txt(w,lb[0]-6,lb[1]+45,f,{anchor:'middle',size:9,fill:'#ffe08a'});txt(w,lb[0]-6,lb[1]+58,d*d+' cellule'+(d>1?'s':'')+' pour la même lumière',{anchor:'middle',size:7,fill:'#98a5bb'});});
+  const rays=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++){const u=-1+i,wv=-1+j;rays.push({u:u,w:wv});}
+  rays.forEach(r=>{const e=P(3,r.u,r.w);el('line',{x1:X0,y1:238,x2:e[0],y2:e[1],stroke:'#ffd166','stroke-width':0.5,opacity:0.35},w);});
+  const ph=[];rays.forEach(r=>{for(let k=0;k<4;k++)ph.push({r,k,c:el('circle',{r:1.7,fill:'#fff3c4'},w)});});
+  txt(w,400,432,'Même lumière, surface multipliée par d² : l’éclairement d’une cellule est divisé par d²',{anchor:'middle',size:10,fill:'#9aa3c7'});
+  return {update(t){ph.forEach(p=>{const u=mod(t*0.5+p.k/4,1),dd=u*3.3,q=P(dd,p.r.u*dd/3,p.r.w*dd/3);p.c.setAttribute('cx',(q[0]*0+ (X0+(P(3,p.r.u,p.r.w)[0]-X0)*dd/3)).toFixed(1));p.c.setAttribute('cy',(238+(P(3,p.r.u,p.r.w)[1]-238)*dd/3).toFixed(1));p.c.setAttribute('opacity',(dd>3?0:1));});},
+    info(){return 'Éclairement E = 1 361 W/m² / d² (d en UA) : 340 W/m² à 2 UA, 151 W/m² à 3 UA, ≈ 50 W/m² à Jupiter (5,2 UA). Un panneau de 20 kW à 1 UA ne donnerait que ≈ 0,74 kW à Jupiter.';}};
+}});
+
+/* ===== Introductions : images de fusée et de planètes (partie 3) ===== */
+function nepShip(G,flip){const X=x=>flip?800-x:x,R=(x,y,w,h,o)=>el('rect',Object.assign({x:flip?800-x-w:x,y,width:w,height:h},o),G);
+  R(120,221,600,8,{fill:'#6d7c95'});
+  for(let k=0;k<3;k++)[119,229].forEach(y=>R(215+k*75,y,62,100,{fill:'#ff9a62',opacity:0.55,stroke:'#ffb890'}));
+  el('polygon',{points:[[560,200],[640,170],[640,280],[560,250]].map(p=>X(p[0])+','+p[1]).join(' '),fill:'#3d4f6e',stroke:'#98a5bb'},G);
+  R(640,196,44,58,{rx:6,fill:'#ff6b3a',stroke:'#ffb890'});R(700,196,50,58,{rx:8,fill:'#cfd8e6',stroke:'#8ea0b8'});
+  R(470,204,60,42,{rx:6,fill:'#27334a',stroke:'#98a5bb'});
+  const th=R(140,200,50,50,{rx:6,fill:'#27334a',stroke:'#98a5bb'});
+  for(let i=0;i<3;i++)R(125,208+i*14,16,8,{fill:'#8a96ab'});}
+const IN3={};
+IN3.ion={T:8,hold:2.5,zoom:6,target:[612,225],end:[400,225],
+  draw(G){starfield(G,70,3,-200,-100,1200,700);jupiterImg(G,260,570,200);marsImg(G,90,70,22);nepShip(G,true);
+    el('rect',{x:660,y:218,width:60,height:14,fill:'#4cc3dc',opacity:0.5},G);
+    return [txt(G,330,95,'Vaisseau à propulsion électrique nucléaire',{size:12,weight:600,anchor:'middle'}),txt(G,612,300,'Propulseurs ioniques',{anchor:'middle',size:10,fill:'#9be3f3'}),txt(G,90,110,'Mars',{anchor:'middle',size:10,fill:'#ff9b85'}),txt(G,260,372,'Jupiter',{anchor:'middle',size:11,fill:'#e8c9a0'})];},
+  info(t){return t<2.5?'Un vaisseau à propulsion électrique : réacteur, radiateurs, propulseurs. Ici entre Mars et Jupiter.':'Zoom sur les propulseurs ioniques, puis coupe d\u2019un propulseur.';}};
+IN3.lum_extra=function(G){};
+withIntro(SC3[0],IN3.ion);SC3[0].speed=3;
+
+animObj=mountAnim($('#anim'),SC3);
+
+function renderMath(){if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true}],throwOnError:false});}
+renderMath();window.addEventListener('load',renderMath);
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(redraw,120);});
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);}catch(e){}
+</script>
+</body>
+</html>

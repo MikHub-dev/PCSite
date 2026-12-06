@@ -1008,6 +1008,357 @@ window.PCQUIZ = {
      "why": "La tumeur, la lésion et la dissolution sont des perspectives ou des objectifs de conception, pas des résultats démontrés chez le vivant."
     }
    ]
+  },
+  {
+   "id": "fusee",
+   "nom": "Fusée chimique",
+   "page": "fusee-chimique.html",
+   "questions": [
+    {
+     "q": "Quelle loi explique qu'une fusée avance en éjectant des gaz vers l'arrière ?",
+     "o": [
+      "La troisième loi de Newton (action et réaction) avec la conservation de la quantité de mouvement",
+      "La loi de Kepler sur les orbites elliptiques",
+      "Le principe d'Archimède",
+      "La loi de Boyle-Mariotte"
+     ],
+     "ok": 0,
+     "why": "Ce que la fusée gagne en quantité de mouvement vers l'avant, les gaz l'emportent vers l'arrière (Newton, Principia, 1687)."
+    },
+    {
+     "q": "Quelle est la vitesse d'éjection des gaz du moteur RS-25 dans le vide ?",
+     "o": [
+      "Environ 4,4 km/s (impulsion spécifique de 452 s)",
+      "Environ 440 m/s",
+      "Environ 44 km/s",
+      "Environ 300 000 km/s"
+     ],
+     "ok": 0,
+     "why": "Isp = vₑ / g₀ : 452 s × 9,807 m/s² ≈ 4,43 km/s. C'est déjà près du plafond de l'hydrogène et de l'oxygène (≈ 5,2 km/s)."
+    },
+    {
+     "q": "Quel rapport de mélange O₂/H₂ (en masse) brûle complètement l'hydrogène ?",
+     "o": [
+      "r = 8 (16 g d'oxygène pour 2 g d'hydrogène)",
+      "r = 2",
+      "r = 16",
+      "r = 1"
+     ],
+     "ok": 0,
+     "why": "2 H₂ + O₂ → 2 H₂O : 2 × 2 g d'hydrogène réagissent avec 32 g d'oxygène, soit 8 g d'oxygène par gramme d'hydrogène. Au-delà, l'oxygène en excès alourdit sans rien apporter."
+    },
+    {
+     "q": "Quelle formule donne le gain de vitesse d'une fusée (équation de Tsiolkovski) ?",
+     "o": [
+      "Δv = vₑ · ln(m₀ / m_f)",
+      "Δv = vₑ · (m₀ − m_f)",
+      "Δv = vₑ · m₀ / m_f",
+      "Δv = vₑ² · ln(m₀ / m_f)"
+     ],
+     "ok": 0,
+     "why": "Établie par Tsiolkovski en 1897. Le logarithme est le piège : chaque nouvelle tranche de vitesse multiplie la masse de propergol à emporter."
+    },
+    {
+     "q": "Avec des gaz à 4,4 km/s, quelle masse de propergol faut-il par tonne utile pour gagner 10 km/s ?",
+     "o": [
+      "Environ 8,7 tonnes",
+      "Environ 2,3 tonnes",
+      "Environ 0,9 tonne",
+      "Environ 87 tonnes"
+     ],
+     "ok": 0,
+     "why": "e^(10/4,4) − 1 = 8,71. Presque toute la fusée est du propergol."
+    },
+    {
+     "q": "Avec les mêmes gaz à 4,4 km/s, que devient la masse de propergol quand on veut gagner 20 km/s au lieu de 10 ?",
+     "o": [
+      "Elle explose : environ 93 tonnes par tonne utile",
+      "Elle double : environ 17 tonnes",
+      "Elle reste la même",
+      "Elle diminue de moitié"
+     ],
+     "ok": 0,
+     "why": "e^(20/4,4) − 1 = 93. En revanche, des gaz deux fois plus rapides (8,8 km/s) ramènent 93 t à 8,7 t : la vitesse d'éjection est le seul levier."
+    },
+    {
+     "q": "Pourquoi un kilo de propergol hydrogène et oxygène contient-il moins d'énergie qu'un kilo de chocolat noir ?",
+     "o": [
+      "On compte aussi l'oxygène emporté : 120 MJ par kilo d'hydrogène sont partagés entre 9 kg de mélange, soit ≈ 13 MJ/kg",
+      "L'hydrogène contient moins d'énergie par kilo que le sucre",
+      "La combustion de l'hydrogène est toujours incomplète",
+      "Le chocolat contient de l'oxygène liquide"
+     ],
+     "ok": 0,
+     "why": "Le chocolat utilise l'oxygène de l'air, que personne ne compte dans le kilo. Dans l'espace, il faut emporter le comburant et le payer au poids."
+    },
+    {
+     "q": "Quelle vitesse faut-il pour une orbite circulaire basse à 200 km d'altitude ?",
+     "o": [
+      "Environ 7,8 km/s",
+      "Environ 3,1 km/s",
+      "Environ 11,2 km/s",
+      "Environ 0,46 km/s"
+     ],
+     "ok": 0,
+     "why": "v_c = √(μ/(R+h)) = 7,79 km/s. Les 11,2 km/s sont la vitesse de libération, et 0,46 km/s la vitesse de rotation de la Terre à l'équateur."
+    },
+    {
+     "q": "Pourquoi les lanceurs ont-ils plusieurs étages ?",
+     "o": [
+      "Chaque étage jette sa structure vide en route, ce qui améliore le rapport de masse de ce qui reste",
+      "Pour avoir plusieurs moteurs qui se relaient parce qu'un moteur s'use",
+      "Pour que la fusée soit plus lourde au décollage",
+      "Pour diminuer la vitesse d'éjection"
+     ],
+     "ok": 0,
+     "why": "L'idée vient de Tsiolkovski (ses « trains de fusées ») et fut brevetée par Goddard en 1914. Un étage unique à 4,4 km/s n'atteint pas l'orbite."
+    },
+    {
+     "q": "Qui a conçu la tuyère convergente-divergente qui accélère les gaz d'une fusée (1888) ?",
+     "o": [
+      "Gustaf de Laval",
+      "Robert Goddard",
+      "Walter Hohmann",
+      "Hermann Oberth"
+     ],
+     "ok": 0,
+     "why": "Goddard l'a appliquée aux fusées. Sa vitesse d'éjection vient d'un calcul de Saint-Venant et Wantzel (1839) : à température égale, des gaz plus légers vont plus vite."
+    }
+   ]
+  },
+  {
+   "id": "nucleaire",
+   "nom": "Propulsion nucléaire",
+   "page": "propulsion-nucleaire.html",
+   "questions": [
+    {
+     "q": "Quelle fraction de la masse de l'uranium 235 est convertie en énergie lors de la fission ?",
+     "o": [
+      "Environ 0,09 % (200 MeV par noyau)",
+      "Environ 9 %",
+      "Environ 0,000 000 015 %",
+      "100 %"
+     ],
+     "ok": 0,
+     "why": "200 MeV ÷ (235 u × 931,5 MeV/u) ≈ 0,091 %. Les réactions chimiques n'en convertissent que 1,5×10⁻¹⁰ (0,000 000 015 %)."
+    },
+    {
+     "q": "Combien de fois la fission contient-elle plus d'énergie par kilo que la chimie ?",
+     "o": [
+      "Environ 6 millions de fois",
+      "Environ 6 000 fois",
+      "Environ 60 fois",
+      "Environ 6 milliards de fois"
+     ],
+     "ok": 0,
+     "why": "9,1×10⁻⁴ ÷ 1,5×10⁻¹⁰ ≈ 6×10⁶. Le défi n'est pas l'énergie disponible, c'est de la mettre dans les gaz d'une fusée."
+    },
+    {
+     "q": "Comment fonctionne le projet Orion ?",
+     "o": [
+      "De petites bombes nucléaires explosent derrière le vaisseau et la matière projetée frappe une plaque d'acier sur amortisseurs",
+      "Un réacteur chauffe de l'hydrogène qui sort par une tuyère",
+      "Un réacteur alimente des propulseurs ioniques",
+      "Des bombes explosent à l'intérieur de la tuyère"
+     ],
+     "ok": 0,
+     "why": "Chaque impulsion transmet au vaisseau la quantité de mouvement de la matière projetée : c'est l'équation de la fusée, en version discrète."
+    },
+    {
+     "q": "Pourquoi Orion n'a-t-il jamais décollé ?",
+     "o": [
+      "Pas de commanditaire, et le traité de 1963 interdit les explosions nucléaires dans l'atmosphère et dans l'espace",
+      "Les essais ont tous fini en explosion du vaisseau",
+      "Aucun acier ne pouvait supporter la poussée",
+      "La poussée était trop faible pour décoller"
+     ],
+     "ok": 0,
+     "why": "Dyson y voyait un obstacle politique, pas technique. Il a lui-même préféré le traité à son vaisseau."
+    },
+    {
+     "q": "Comment fonctionne un moteur nucléaire thermique comme NERVA ?",
+     "o": [
+      "Un réacteur chauffe de l'hydrogène liquide qui s'échappe ensuite par la tuyère, sans combustion ni oxygène",
+      "Il brûle de l'uranium avec de l'oxygène",
+      "Il accélère des ions par un champ électrique",
+      "Il fait exploser de petites bombes derrière la fusée"
+     ],
+     "ok": 0,
+     "why": "Le programme Rover démarre en 1955 à Los Alamos. Il repose sur la première pile atomique d'Enrico Fermi (1942)."
+    },
+    {
+     "q": "Quelle vitesse d'éjection atteint un moteur nucléaire thermique comme NERVA ?",
+     "o": [
+      "De 8 à 9 km/s",
+      "Environ 4,4 km/s",
+      "Environ 27 km/s",
+      "Environ 300 km/s"
+     ],
+     "ok": 0,
+     "why": "Environ deux fois celle du RS-25 : pour gagner 10 km/s, les 8,7 tonnes de propergol par tonne utile tombent à environ 2 tonnes."
+    },
+    {
+     "q": "NERVA chauffe moins que le RS-25 (≈ 2 000 K contre 3 300 K). Pourquoi va-t-il pourtant environ deux fois plus vite ?",
+     "o": [
+      "Il éjecte de l'hydrogène, beaucoup plus léger que la vapeur d'eau",
+      "Il brûle plus d'oxygène",
+      "Sa chambre est à plus haute pression",
+      "Ses gaz contiennent des fragments de fission"
+     ],
+     "ok": 0,
+     "why": "La vitesse varie comme √(T/M) : à température égale, des gaz neuf fois plus légers vont trois fois plus vite."
+    },
+    {
+     "q": "Pourquoi le programme NERVA s'est-il arrêté en 1973 ?",
+     "o": [
+      "Pour des raisons budgétaires, sans accident ni échec technique",
+      "Après l'explosion d'un réacteur au Nevada",
+      "Parce que les moteurs n'atteignaient pas 8 km/s",
+      "Parce que le traité de 1963 l'interdisait"
+     ],
+     "ok": 0,
+     "why": "L'arrêt vient des économies de l'administration Nixon, au moment où les grandes missions martiennes étaient abandonnées."
+    },
+    {
+     "q": "Pourquoi le projet DRACO a-t-il disparu du budget de la NASA fin 2025 ?",
+     "o": [
+      "Avec les lanceurs réutilisables, le gain de propergol ne paie plus le coût de développement",
+      "Le réacteur n'a pas pu être éteint pendant le lancement",
+      "Les gaz n'atteignaient pas 8 km/s",
+      "Le traité de 1963 l'interdit"
+     ],
+     "ok": 0,
+     "why": "Quand le kilo mis en orbite coûte quelques milliers de dollars, il faut beaucoup de missions pour amortir le moteur : la chimie gagne par défaut."
+    },
+    {
+     "q": "Quel est l'intérêt du transfert de Hohmann (1925) entre la Terre et Mars ?",
+     "o": [
+      "C'est le transfert qui demande le moins d'énergie (Δv minimal), au prix d'un trajet plus long",
+      "C'est le transfert le plus rapide possible",
+      "Il n'exige aucun freinage à l'arrivée",
+      "Il ne dépend pas de la position de Mars"
+     ],
+     "ok": 0,
+     "why": "Il dure 259 jours. Un trajet de 180 jours coûte 6,2 km/s de Δv au lieu de 4,7, donc 54 % de la masse en propergol au lieu de 44 % à 8 km/s."
+    }
+   ]
+  },
+  {
+   "id": "electrique",
+   "nom": "Propulsion électrique",
+   "page": "propulsion-electrique.html",
+   "questions": [
+    {
+     "q": "Quelle est la vitesse d'éjection des ions de xénon d'un propulseur ionique comme celui de la page ?",
+     "o": [
+      "Environ 27 km/s, six fois celle du RS-25",
+      "Environ 4,4 km/s",
+      "Environ 270 m/s",
+      "Environ 300 000 km/s"
+     ],
+     "ok": 0,
+     "why": "Pour 27 km/s avec du xénon, il suffit d'environ 500 V de tension d'accélération."
+    },
+    {
+     "q": "Quelle poussée donne un propulseur de 20 kW éjectant ses ions à 27 km/s ?",
+     "o": [
+      "Environ 1 newton, le poids d'une pomme",
+      "Environ 1 000 newtons",
+      "Environ 0,001 newton",
+      "Environ 1 mégawatt"
+     ],
+     "ok": 0,
+     "why": "F = 2ηP/vₑ ≈ 1,04 N pour η = 0,7. C'est faible, mais la poussée dure des mois."
+    },
+    {
+     "q": "Dans vₑ = √(2qV/m), que devient la vitesse d'éjection si l'on multiplie la tension par 4 ?",
+     "o": [
+      "Elle double",
+      "Elle est multipliée par 4",
+      "Elle est multipliée par 16",
+      "Elle ne change pas"
+     ],
+     "ok": 0,
+     "why": "La vitesse croît comme la racine de la tension, et décroît comme la racine de la masse de l'ion."
+    },
+    {
+     "q": "Quelle tension accélère un ion de xénon à 27 km/s ?",
+     "o": [
+      "Environ 500 V",
+      "Environ 5 V",
+      "Environ 50 000 V",
+      "Environ 5 millions de V"
+     ],
+     "ok": 0,
+     "why": "V = m v² / 2q = 496 V : une tension modeste, très loin des millions de volts d'un accélérateur de particules."
+    },
+    {
+     "q": "Pourquoi choisit-on le xénon pour un propulseur ionique ?",
+     "o": [
+      "Il est lourd, donc donne une poussée appréciable à tension donnée, et il est chimiquement inerte",
+      "Il est très léger, donc il va vite",
+      "Il brûle mieux que l'hydrogène",
+      "Il est radioactif"
+     ],
+     "ok": 0,
+     "why": "Aucune paroi ne risque de fondre : le gaz n'a jamais besoin d'être chauffé, seulement ionisé."
+    },
+    {
+     "q": "Quelle masse de xénon faut-il par tonne utile pour gagner 10 km/s à 27 km/s ?",
+     "o": [
+      "Environ 450 kg",
+      "Environ 8,7 tonnes",
+      "Environ 2,2 tonnes",
+      "Environ 4,5 kg"
+     ],
+     "ok": 0,
+     "why": "e^(10/27) − 1 = 0,448 t. En chimie il faudrait 8,7 t, en nucléaire thermique 2,2 t : une victoire écrasante, payée en temps."
+    },
+    {
+     "q": "À puissance électrique égale, que se passe-t-il si l'on augmente la vitesse d'éjection ?",
+     "o": [
+      "La poussée diminue (F = 2ηP/vₑ)",
+      "La poussée augmente",
+      "La poussée ne change pas",
+      "Le rendement devient supérieur à 1"
+     ],
+     "ok": 0,
+     "why": "Éjecter un gaz très vite coûte beaucoup d'énergie par kilo : on économise du propergol, mais on pousse moins fort."
+    },
+    {
+     "q": "Comment un vaisseau évacue-t-il la chaleur de son réacteur dans l'espace ?",
+     "o": [
+      "Uniquement par rayonnement, avec de grands radiateurs (loi de Stefan-Boltzmann, en T⁴)",
+      "Par convection avec l'air",
+      "Par conduction avec le vide",
+      "En la rejetant dans le xénon éjecté"
+     ],
+     "ok": 0,
+     "why": "Pour 20 kW électriques, le réacteur produit environ 73 kW de chaleur, dont 53 kW doivent partir en rayonnement. Carnot (1824) fixe cette limite."
+    },
+    {
+     "q": "De combien le flux de lumière solaire diminue-t-il à la distance de Jupiter (5,2 UA) ?",
+     "o": [
+      "Il est divisé par environ 27",
+      "Il est divisé par environ 5",
+      "Il est divisé par environ 520",
+      "Il ne diminue pas"
+     ],
+     "ok": 0,
+     "why": "Le flux varie en 1/r² (Kepler, 1604) : 1/5,2² ≈ 1/27. D'où l'intérêt d'un réacteur loin du Soleil."
+    },
+    {
+     "q": "Un vaisseau de 12 tonnes et 20 kW rejoint Mars en environ 25 mois. Que gagne-t-on en acceptant ce trajet long ?",
+     "o": [
+      "Très peu de propergol (≈ 19 % de la masse), donc beaucoup plus de charge utile",
+      "Un trajet plus rapide qu'en chimie",
+      "Une poussée beaucoup plus forte",
+      "Un trajet sans réacteur"
+     ],
+     "ok": 0,
+     "why": "En chimie le transfert lent coûte ≈ 66 % de la masse en propergol, en nucléaire thermique ≈ 44 %. La lenteur est le prix de la poussée faible."
+    }
+   ]
   }
  ],
  "dico": [
