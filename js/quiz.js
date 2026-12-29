@@ -1,4 +1,4 @@
-/* Version : 1.0 */
+/* Version : 1.1 */
 /* Quiz commun de PCSite : filtre par thème, score conservé sur l'appareil.
    Données : js/quiz-donnees.js (window.PCQUIZ). Stockage : localStorage, clé « pcsite.quiz.v1 ». */
 (function () {
@@ -126,6 +126,10 @@
     if (!s) s = etat.themes[id] = { ok: 0, tot: 0, parties: 0, dernier: null, meilleur: null };
     return s;
   }
+
+  /* Lien direct vers un thème : quiz.html?theme=entropie-ia (plusieurs thèmes séparés par des virgules). */
+  var demandes = (new URLSearchParams(location.search).get("theme") || "").split(",").filter(function (x) { return parId[x]; });
+  if (demandes.length) etat.themesChoisis = demandes;
 
   /* Ne garder dans « à revoir » que des questions qui existent encore. */
   etat.revoir = etat.revoir.filter(function (id) { return fixes[id] || dicoParId[id]; });

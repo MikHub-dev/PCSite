@@ -492,6 +492,437 @@ window.PCQUIZ = {
    ]
   },
   {
+   "id": "entropie-physique",
+   "nom": "Entropie : physique et chimie",
+   "page": "entropie.html",
+   "questions": [
+    {
+     "q": "Que mesure l'entropie ?",
+     "o": [
+      "Le nombre de micro-états possibles",
+      "La quantité de chaleur contenue dans un corps",
+      "La vitesse moyenne des molécules",
+      "La masse perdue par un système"
+     ],
+     "ok": 0,
+     "why": "L'entropie compte les arrangements microscopiques compatibles avec ce que l'on observe : c'est une multiplicité."
+    },
+    {
+     "q": "Qu'est-ce qu'un micro-état ?",
+     "o": [
+      "Un arrangement précis de toutes les molécules",
+      "Un état de la matière très froid",
+      "Une très petite quantité de gaz",
+      "La température d'une seule molécule"
+     ],
+     "ok": 0,
+     "why": "Un même gaz, vu de loin, peut cacher un nombre énorme de micro-états."
+    },
+    {
+     "q": "L'entropie d'un système isolé peut diminuer toute seule.",
+     "o": [
+      "Vrai",
+      "Faux"
+     ],
+     "ok": 1,
+     "why": "Faux. Elle augmente ou reste constante : c'est le deuxième principe de la thermodynamique."
+    },
+    {
+     "q": "On range 4 billes au hasard dans 2 compartiments. Quel partage a le plus de rangements possibles ?",
+     "o": [
+      "2 et 2",
+      "4 et 0",
+      "3 et 1",
+      "Tous les partages en ont autant"
+     ],
+     "ok": 0,
+     "why": "Il y a 6 façons d'obtenir « 2 et 2 », 4 façons d'obtenir « 3 et 1 » et une seule pour « 4 et 0 »."
+    },
+    {
+     "q": "Pourquoi un gaz se répand-il dans toute la boîte quand on ouvre la cloison ?",
+     "o": [
+      "Il a beaucoup plus d'arrangements possibles",
+      "Les molécules se repoussent toutes très fort",
+      "Le vide aspire les molécules",
+      "Le gaz se refroidit et devient plus lourd"
+     ],
+     "ok": 0,
+     "why": "Chaque molécule bouge au hasard. Les arrangements étalés sont si nombreux qu'ils l'emportent toujours."
+    },
+    {
+     "q": "Que dit le principe de Carnot ?",
+     "o": [
+      "Un moteur thermique ne change jamais toute la chaleur en travail",
+      "Un moteur bien graissé atteint un rendement de 100 %",
+      "La chaleur va toujours du froid vers le chaud",
+      "Un moteur crée de l'énergie quand il est assez chaud"
+     ],
+     "ok": 0,
+     "why": "Une part de la chaleur part toujours vers la source froide."
+    },
+    {
+     "q": "On met en contact 1 kg d'eau à 350 K et 1 kg d'eau à 300 K, isolés du reste. Quelle est la température finale ?",
+     "o": [
+      "325 K",
+      "350 K",
+      "300 K",
+      "650 K"
+     ],
+     "ok": 0,
+     "why": "Les deux masses sont égales : la conservation de l'énergie donne la température juste au milieu, soit 52 °C."
+    },
+    {
+     "q": "Dans ce mélange, l'eau chaude perd 310 J/K d'entropie et l'eau froide en gagne 335. Que peut-on conclure ?",
+     "o": [
+      "25 J/K ont été créés : c'est irréversible",
+      "25 J/K ont disparu : c'est impossible",
+      "L'entropie totale n'a pas changé",
+      "L'eau chaude a reçu de la chaleur"
+     ],
+     "ok": 0,
+     "why": "335 − 310 = 25. L'entropie totale augmente, donc la transformation ne se fera pas toute seule en sens inverse."
+    },
+    {
+     "q": "Pourquoi l'entropie du mélange baisse-t-elle quand on fabrique de l'ammoniac ?",
+     "o": [
+      "Il reste deux fois moins de molécules de gaz",
+      "L'ammoniac est plus froid que l'azote",
+      "Des atomes disparaissent",
+      "Le mélange change de masse"
+     ],
+     "ok": 0,
+     "why": "Quatre molécules de gaz en donnent deux : il y a moins d'arrangements possibles."
+    },
+    {
+     "q": "L'entropie du mélange baisse, et pourtant la synthèse de l'ammoniac est spontanée à 25 °C. Pourquoi ?",
+     "o": [
+      "La chaleur libérée augmente encore plus l'entropie de l'extérieur",
+      "Le deuxième principe ne s'applique pas à la chimie",
+      "L'ammoniac absorbe la chaleur de l'extérieur",
+      "L'entropie ne compte pas pour les gaz"
+     ],
+     "ok": 0,
+     "why": "L'extérieur gagne environ 308 J/K et le mélange en perd 198 : le total augmente de 110 J/K."
+    },
+    {
+     "q": "Quelle grandeur dit si une réaction chimique peut se faire toute seule ?",
+     "o": [
+      "L'énergie libre de Gibbs",
+      "La masse molaire",
+      "La capacité thermique massique",
+      "L'entropie de Bekenstein-Hawking"
+     ],
+     "ok": 0,
+     "why": "Elle combine l'enthalpie et l'entropie. Si elle est négative, la réaction est spontanée."
+    },
+    {
+     "q": "Comment un être vivant peut-il s'organiser sans contredire le deuxième principe ?",
+     "o": [
+      "Il rejette de l'entropie dans son environnement",
+      "Le vivant échappe aux lois de la physique",
+      "Il ne contient aucune entropie",
+      "Il détruit l'entropie en respirant"
+     ],
+     "ok": 0,
+     "why": "Il n'est pas isolé : l'ordre local se paie par une hausse d'entropie plus grande autour de lui."
+    }
+   ]
+  },
+  {
+   "id": "entropie-ia",
+   "nom": "Entropie : information et IA",
+   "page": "entropie.html#ia",
+   "questions": [
+    {
+     "q": "Que mesure l'entropie de Shannon ?",
+     "o": [
+      "L'incertitude moyenne sur un message",
+      "La vitesse d'une connexion",
+      "La chaleur dégagée par un ordinateur",
+      "Le nombre de fautes dans un texte"
+     ],
+     "ok": 0,
+     "why": "Plus on est surpris en moyenne, plus l'entropie est grande."
+    },
+    {
+     "q": "Quelle pièce a la plus grande entropie de Shannon ?",
+     "o": [
+      "Une pièce équilibrée",
+      "Une pièce qui tombe 9 fois sur 10 sur pile",
+      "Une pièce qui tombe toujours sur pile",
+      "Une pièce qui tombe toujours sur face"
+     ],
+     "ok": 0,
+     "why": "Avec une pièce équilibrée, on ne peut rien deviner : l'incertitude est maximale, 1 bit par lancer."
+    },
+    {
+     "q": "Quelle est l'entropie d'une pièce qui tombe toujours sur pile ?",
+     "o": [
+      "0 bit",
+      "1 bit",
+      "0,5 bit",
+      "2 bits"
+     ],
+     "ok": 0,
+     "why": "Le résultat est connu d'avance : il n'y a aucune surprise."
+    },
+    {
+     "q": "Que fixe l'entropie de Shannon pour un fichier compressé sans perte ?",
+     "o": [
+      "Sa taille minimale",
+      "Sa date de création",
+      "Sa vitesse d'envoi",
+      "Le nombre de copies possibles"
+     ],
+     "ok": 0,
+     "why": "Les codages de Huffman et arithmétique essaient de s'approcher de cette limite."
+    },
+    {
+     "q": "Que fait un modèle de langage pour écrire une phrase ?",
+     "o": [
+      "Il prédit le mot suivant, encore et encore",
+      "Il copie une phrase entière trouvée sur Internet",
+      "Il choisit chaque mot dans l'ordre alphabétique",
+      "Il traduit une phrase déjà écrite en anglais"
+     ],
+     "ok": 0,
+     "why": "Il donne une probabilité à chaque suite possible. L'entropie mesure alors son hésitation."
+    },
+    {
+     "q": "Pendant l'entraînement d'une IA, que mesure l'entropie croisée ?",
+     "o": [
+      "Sa surprise devant la bonne réponse",
+      "La température de l'ordinateur",
+      "Le nombre de mots qu'elle connaît",
+      "Le temps qu'il reste avant la fin"
+     ],
+     "ok": 0,
+     "why": "Si l'IA donnait une forte probabilité à la bonne réponse, sa surprise est faible, donc son erreur aussi."
+    },
+    {
+     "q": "Pendant l'entraînement, on règle l'IA pour que son entropie croisée augmente.",
+     "o": [
+      "Vrai",
+      "Faux"
+     ],
+     "ok": 1,
+     "why": "Faux. On cherche à la faire baisser : l'IA doit être de moins en moins surprise par les bonnes réponses."
+    },
+    {
+     "q": "Une IA hésite également entre 4 mots (25 % chacun). Quelle est son entropie ?",
+     "o": [
+      "2 bits",
+      "1 bit",
+      "4 bits",
+      "25 bits"
+     ],
+     "ok": 0,
+     "why": "Il faut deux questions « oui ou non » pour trouver un mot parmi quatre : cela fait 2 bits."
+    },
+    {
+     "q": "Comment un arbre de décision choisit-il sa première question ?",
+     "o": [
+      "Il prend celle qui fait le plus baisser l'entropie",
+      "Il prend la question la plus courte",
+      "Il tire une question au hasard",
+      "Il demande à un autre arbre"
+     ],
+     "ok": 0,
+     "why": "Cette baisse s'appelle le gain d'information."
+    },
+    {
+     "q": "Que se passe-t-il quand on augmente la « température » d'une IA qui écrit ?",
+     "o": [
+      "Elle choisit des mots plus variés",
+      "Son ordinateur chauffe davantage",
+      "Elle écrit plus lentement",
+      "Elle prend toujours le mot le plus probable"
+     ],
+     "ok": 0,
+     "why": "La température augmente l'entropie de ses choix. Le mot est emprunté à la physique de Boltzmann."
+    },
+    {
+     "q": "À quoi sert la divergence de Kullback-Leibler ?",
+     "o": [
+      "À mesurer l'écart entre deux distributions de probabilités",
+      "À mesurer la distance entre deux ordinateurs",
+      "À compter les erreurs d'orthographe",
+      "À calculer la chaleur d'un moteur"
+     ],
+     "ok": 0,
+     "why": "En IA, elle aide par exemple à former un petit modèle qui imite un grand."
+    },
+    {
+     "q": "Une IA joue à un jeu et reçoit un bonus d'entropie. Dans quel but ?",
+     "o": [
+      "L'inciter à essayer des actions variées",
+      "La faire jouer plus vite",
+      "Lui donner plus de mémoire",
+      "L'empêcher de perdre"
+     ],
+     "ok": 0,
+     "why": "Sans cette curiosité, elle risque de répéter toujours la même action et de rater de meilleures idées."
+    },
+    {
+     "q": "Quel principe dit qu'effacer un bit d'information dégage un minimum de chaleur ?",
+     "o": [
+      "Le principe de Landauer",
+      "Le principe de Carnot",
+      "Le principe d'Archimède",
+      "Le troisième principe de la thermodynamique"
+     ],
+     "ok": 0,
+     "why": "Il relie la matière et l'information."
+    }
+   ]
+  },
+  {
+   "id": "entropie-idees",
+   "nom": "Entropie : idées et histoire",
+   "page": "entropie.html#ordre",
+   "questions": [
+    {
+     "q": "Quand Rudolf Clausius a-t-il créé le mot « entropie » ?",
+     "o": [
+      "En 1865",
+      "En 1765",
+      "En 1824",
+      "En 1948"
+     ],
+     "ok": 0,
+     "why": "Il l'a construit sur le grec tropê, « transformation », en imitant le mot « énergie »."
+    },
+    {
+     "q": "Dans quel domaine l'entropie est-elle née ?",
+     "o": [
+      "La physique, avec les machines à chaleur",
+      "La chimie, avec les piles",
+      "Les mathématiques, avec les probabilités",
+      "L'informatique, avec la compression"
+     ],
+     "ok": 0,
+     "why": "La chimie puis la théorie de l'information l'ont reprise ensuite."
+    },
+    {
+     "q": "Qui a donné à l'entropie son sens microscopique, en comptant les micro-états ?",
+     "o": [
+      "Ludwig Boltzmann",
+      "Isaac Newton",
+      "Marie Curie",
+      "Claude Shannon"
+     ],
+     "ok": 0,
+     "why": "Josiah Willard Gibbs a aussi développé cette idée."
+    },
+    {
+     "q": "Que fixe le troisième principe de la thermodynamique, énoncé par Walther Nernst ?",
+     "o": [
+      "Un zéro pour mesurer les entropies",
+      "La vitesse maximale des molécules",
+      "Le rendement des moteurs",
+      "La taille des fichiers"
+     ],
+     "ok": 0,
+     "why": "Il est indispensable en chimie pour comparer les entropies des substances."
+    },
+    {
+     "q": "« Ordre » est un synonyme d'entropie.",
+     "o": [
+      "Vrai",
+      "Faux"
+     ],
+     "ok": 1,
+     "why": "Faux. Dans le langage courant, ce serait plutôt le contraire, mais l'entropie compte des possibilités : elle ne juge pas l'organisation."
+    },
+    {
+     "q": "Un cristal bien rangé peut avoir de l'entropie.",
+     "o": [
+      "Vrai",
+      "Faux"
+     ],
+     "ok": 0,
+     "why": "Vrai. Ses atomes vibrent dès que la température dépasse le zéro absolu, et il peut avoir des défauts."
+    },
+    {
+     "q": "Qu'est-ce qui est ordonné dans un cristal liquide ?",
+     "o": [
+      "La direction des molécules, pas leur place",
+      "La place des molécules, pas leur direction",
+      "La place et la direction des molécules",
+      "Ni l'une ni l'autre"
+     ],
+     "ok": 0,
+     "why": "On peut donc être ordonné selon un critère et pas selon un autre."
+    },
+    {
+     "q": "Pourquoi parle-t-on de « flèche du temps » ?",
+     "o": [
+      "L'entropie donne un sens aux transformations",
+      "Le temps ralentit quand il fait froid",
+      "Les horloges perdent de l'énergie",
+      "Les lois de la mécanique interdisent de reculer"
+     ],
+     "ok": 0,
+     "why": "Les lois de la mécanique marcheraient presque aussi bien à l'envers. C'est l'entropie qui distingue l'avant de l'après."
+    },
+    {
+     "q": "Quel mot explique le moins mal l'entropie en physique ?",
+     "o": [
+      "Multiplicité",
+      "Énergie",
+      "Température",
+      "Pression"
+     ],
+     "ok": 0,
+     "why": "« Dispersion » convient aussi. Pour l'information, on dit plutôt « incertitude »."
+    },
+    {
+     "q": "Qu'appelle-t-on « néguentropie » ?",
+     "o": [
+      "Une baisse locale d'entropie",
+      "L'entropie d'un trou noir",
+      "L'énergie perdue par un moteur",
+      "L'entropie d'un message"
+     ],
+     "ok": 0,
+     "why": "Le mot sert surtout en cybernétique et en biologie."
+    },
+    {
+     "q": "Quelle est la différence entre l'entropie et l'anergie ?",
+     "o": [
+      "L'anergie est une énergie, en joules",
+      "Il n'y en a aucune",
+      "L'anergie est une température, en kelvins",
+      "L'anergie ne concerne que les messages"
+     ],
+     "ok": 0,
+     "why": "L'anergie est la part d'énergie qui ne peut plus fournir de travail. L'entropie se mesure en joules par kelvin."
+    },
+    {
+     "q": "Quel article de 1948 fonde la théorie de l'information ?",
+     "o": [
+      "« A Mathematical Theory of Communication », de Claude Shannon",
+      "« Réflexions sur la puissance motrice du feu », de Sadi Carnot",
+      "« L'Origine des espèces », de Charles Darwin",
+      "« Principia Mathematica », d'Isaac Newton"
+     ],
+     "ok": 0,
+     "why": "Shannon y introduit l'entropie d'un message et le bit."
+    },
+    {
+     "q": "Que fait la « machine inutile » de Shannon quand on l'allume ?",
+     "o": [
+      "Un bras sort et l'éteint",
+      "Elle joue de la musique",
+      "Elle lance une pièce",
+      "Elle dessine un labyrinthe"
+     ],
+     "ok": 0,
+     "why": "Shannon aimait jouer : il a aussi construit Thésée, une souris mécanique qui retenait le chemin d'un labyrinthe."
+    }
+   ]
+  },
+  {
    "id": "satellites",
    "nom": "Satellites quantiques",
    "page": "satellites-quantiques.html",

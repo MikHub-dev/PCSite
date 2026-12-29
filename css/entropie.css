@@ -39,3 +39,7 @@
   .page-entropie .tableau th, .page-entropie .tableau td { padding: .15rem 0; border: 0; }
   .page-entropie .tableau tbody th { font-size: 1.08rem; color: var(--cyan); }
 }
+
+/* Liens vers les quiz */
+.page-entropie a.domaine { display: block; text-decoration: none; }
+.page-entropie a.domaine:hover, .page-entropie a.domaine:focus-visible { border-color: var(--cyan); background: var(--cyan-voile); outline: none; }

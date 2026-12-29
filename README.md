@@ -16,7 +16,7 @@ Site de Physique Chimie, construit sur le même modèle que QuantumSite (même e
   - **Fusée chimique** (`fusee-chimique.html`) : poussée, énergie par kilo, équation de Tsiolkovski, mise en orbite.
   - **Propulsion nucléaire** (`propulsion-nucleaire.html`) : énergie du noyau, Orion, NERVA, DRACO, départ vers Mars.
   - **Propulsion électrique** (`propulsion-electrique.html`) : propulseur ionique, vitesse optimale, chaîne d'énergie, trajet Terre → Mars.
-- **Quiz** (`quiz.html`) : quiz commun aux huit thèmes (dont 10 questions par partie de la rubrique Chimie), avec un filtre par thème, la correction après chaque réponse, un score conservé dans le navigateur (`localStorage`, clé `pcsite.quiz.v1`) et une liste « à revoir ».
+- **Quiz** (`quiz.html`) : quiz commun aux onze thèmes (dont trois sur l'entropie ; un lien `quiz.html?theme=entropie-ia` ouvre le quiz sur un thème ; dont 10 questions par partie de la rubrique Chimie), avec un filtre par thème, la correction après chaque réponse, un score conservé dans le navigateur (`localStorage`, clé `pcsite.quiz.v1`) et une liste « à revoir ».
 
 ## Structure
 
