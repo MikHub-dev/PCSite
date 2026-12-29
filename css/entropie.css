@@ -16,6 +16,7 @@
 .page-entropie .fig-pause:hover, .page-entropie .fig-pause:focus-visible { color: var(--texte); border-color: var(--cyan); outline: none; }
 
 .page-entropie .domaines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr)); gap: 1rem; margin-top: 1.4rem; }
+@media (min-width: 900px) { #ia .domaines { grid-template-columns: 1fr 1fr; } }
 .page-entropie .domaine { padding: .9rem 1.1rem; border: 1px solid var(--trait); border-radius: 10px; background: rgba(8, 20, 48, .55); }
 .page-entropie .domaine h3 { margin: 0 0 .4rem; font-size: 1.12rem; }
 .page-entropie .domaine p { font-size: 1.02rem; line-height: 1.55; }

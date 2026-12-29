@@ -398,8 +398,79 @@ def fig_machine():
     return svg(294, "La machine inutile de Shannon : on bascule l’interrupteur, un bras sort de la boîte, l’éteint et rentre", s), 5.4
 
 
+# ------------------------------------------------------------------ 10. IA : prédire le mot suivant
+def fig_mots():
+    dur, d0, dp = 16, 2.5, 1.6
+    mots = ["canapé", "lit", "nuage", "tracteur"]
+    etapes = [(.25, .25, .25, .25), (.37, .28, .2, .15), (.5, .29, .13, .08), (.61, .28, .07, .04), (.7, .25, .04, .01)]
+    temps = [d0 + k * dp for k in range(5)]
+    fin = temps[-1]
+    s = texte(240, 28, "« Le chat dort sur le … »", 20, TXT, gras=True)
+    s += texte(240, 54, "Avant l’entraînement : l’IA hésite", 16, DOUX, dedans=visible(0, d0, dur, .3))
+    s += texte(240, 54, "L’IA s’entraîne sur des textes…", 16, DOUX, dedans=visible(d0 + .3, fin, dur, .3))
+    s += texte(240, 54, "Après : elle parie sur le bon mot", 16, VERT, dedans=visible(fin + .3, dur - .5, dur, .3))
+
+    def barre(y, h, vals, ech, c):
+        w = [(t, v * ech) for t, v in zip(temps, vals)]
+        return rect(130, y, w[-1][1], h, c, "none", 4, "", anime("width", w + [(dur - .5, w[-1][1]), (dur, w[0][1])], dur))
+
+    def valeurs(x, y, labels, c):
+        t = ""
+        for k, lab in enumerate(labels):
+            z = temps[k + 1] if k < 4 else dur
+            cle = [(0, 1), (z, 0)] if k == 0 else ([(0, 0), (temps[k], 1), (z, 0)] if k < 4 else [(0, 0), (temps[k], 1)])
+            t += texte(x, y, lab, 16, c, "end", True, 'opacity="0"' if k < 4 else "", anime("opacity", cle, dur, True))
+        return t
+
+    for i, m in enumerate(mots):
+        y, c = 72 + i * 34, VERT if i == 0 else "#6f8fc9"
+        s += texte(118, y + 18, m, 17, c if i == 0 else TXT, "end", i == 0)
+        s += rect(130, y, 260, 24, FOND, BORD, 4) + barre(y, 24, [e[i] for e in etapes], 260, c)
+        s += valeurs(460, y + 18, [f"{round(e[i] * 100)} %" for e in etapes], TXT)
+    s += ligne(20, 218, 460, 218, BORD, 1)
+    croisee = [-math.log2(e[0]) for e in etapes]
+    entropie = [-sum(q * math.log2(q) for q in e) for e in etapes]
+    for y, nom, v, c in ((230, "Hésitation", entropie, OR), (264, "Erreur", croisee, CHAUD)):
+        s += texte(118, y + 17, nom, 17, c, "end", True)
+        s += rect(130, y, 230, 22, FOND, BORD, 4) + barre(y, 22, v, 115, c)
+        s += valeurs(460, y + 17, [f"{x:.1f} bit{'s' if x >= 1.95 else ''}".replace(".", ",") for x in v], c)
+    s += texte(240, 312, "Hésitation = entropie. Erreur = entropie croisée.", 16, DOUX)
+    return svg(326, "Une intelligence artificielle apprend à prédire le mot qui suit « Le chat dort sur le » ; son entropie et son entropie croisée baissent", s), 11
+
+
+# ------------------------------------------------------------------ 11. IA : la bonne question
+def fig_question():
+    dur, t0 = 12, 3.0
+    s = texte(240, 26, "Oiseau ou chat ? L’IA choisit une question", 17)
+    s += rect(130, 40, 220, 82)
+    s += ligne(200, 122, 120, 196, BORD, 3) + ligne(280, 122, 360, 196, BORD, 3)
+    s += rect(20, 196, 200, 62) + rect(260, 196, 200, 62)
+    s += rect(140, 138, 200, 34, "#12305c", OR, 17) + texte(240, 161, "A-t-il des plumes ?", 17, OR, gras=True)
+    s += texte(100, 180, "oui", 16, DOUX) + texte(380, 180, "non", 16, DOUX)
+    ordre = [0, 1, 1, 0, 1, 0, 0, 1]
+    rang = [0, 0]
+    for i, c in enumerate(ordre):
+        x, y = 165 + (i % 4) * 50, 62 + (i // 4) * 38
+        k = rang[c]
+        rang[c] += 1
+        a, b, t = (200 if c == 0 else 280), (50 if c == 0 else 290) + k * 47, t0 + i * .45
+        coul = FROID if c == 0 else CHAUD
+        mvt = lambda attr, v0, v1, v2: anime(attr, [(t, v0), (t + .5, v1), (t + 1.1, v2), (dur - .5, v2), (dur, v0)], dur)
+        ax, ay = mvt("x", x, a, b), mvt("y", y, 122, 227)
+        s += cercle(b, 227, 15, coul, "", ax.replace('"x"', '"cx"') + ay.replace('"y"', '"cy"'))
+        s += texte(b, 227, "O" if c == 0 else "C", 16, SOMBRE, gras=True, extra='dy="6"', dedans=ax + ay)
+    f = t0 + 7 * .45 + 1.1
+    s += texte(20, 290, "Entropie", 17, OR, "start", True) + rect(105, 276, 270, 16, FOND, BORD, 8)
+    s += rect(105, 276, 0, 16, OR, "none", 8, "", anime("width", [(0, 270), (t0, 270), (f, 0), (dur - .5, 0), (dur, 270)], dur))
+    s += texte(460, 290, "1 bit", 16, OR, "end", True, dedans=visible(0, t0, dur, .3))
+    s += texte(460, 290, "0 bit", 16, VERT, "end", True, dedans=visible(f, dur - .5, dur, .3))
+    s += texte(240, 322, "O = oiseau, C = chat. La bonne question trie tout.", 16, DOUX)
+    return svg(336, "Huit animaux mélangés sont triés par une seule question ; l’entropie passe de un bit à zéro", s), 9
+
+
 FIGS = dict(gaz=fig_gaz, microetats=fig_microetats, moteur=fig_moteur, pieces=fig_pieces, blocs=fig_blocs,
-            ammoniac=fig_ammoniac, ordre=fig_ordre, frise=fig_frise, machine=fig_machine)
+            ammoniac=fig_ammoniac, ordre=fig_ordre, frise=fig_frise, machine=fig_machine,
+            mots=fig_mots, question=fig_question)
 
 if __name__ == "__main__":
     html = PAGE.read_text(encoding="utf-8")
