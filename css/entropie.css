@@ -1,0 +1,40 @@
+/* Version : 1.0 */
+/* Entropie — compléments à solide.css */
+.page-entropie .duo { display: grid; gap: 1.2rem 2.5rem; align-items: center; }
+.page-entropie .duo > * { min-width: 0; }
+@media (min-width: 1000px) { .page-entropie .duo { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+.page-entropie .partie p { max-width: 52rem; }
+.page-entropie .partie h3 { margin: 1.8rem 0 .5rem; font-size: 1.25rem; font-weight: 500; color: var(--cyan); }
+.page-entropie .duo h3:first-child { margin-top: 0; }
+
+/* Le nom d'une formule, d'un principe ou d'une grandeur (les formules elles-mêmes ne sont pas écrites) */
+.page-entropie .nom { color: #f3cf7a; font-weight: 500; }
+
+.page-entropie .fig { margin: 0; padding: .8rem; border: 1px solid var(--trait); border-radius: 12px; background: rgba(8, 20, 48, .55); max-width: 640px; width: 100%; justify-self: center; }
+.page-entropie .fig svg { display: block; width: 100%; height: auto; font-family: "Jost", "Segoe UI", system-ui, sans-serif; }
+.page-entropie .fig-pause { display: block; margin: .5rem 0 0 auto; padding: .25rem .9rem; font: inherit; font-size: .9rem; color: var(--texte-doux); background: none; border: 1px solid rgba(95, 212, 255, .3); border-radius: 999px; cursor: pointer; }
+.page-entropie .fig-pause:hover, .page-entropie .fig-pause:focus-visible { color: var(--texte); border-color: var(--cyan); outline: none; }
+
+.page-entropie .domaines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr)); gap: 1rem; margin-top: 1.4rem; }
+.page-entropie .domaine { padding: .9rem 1.1rem; border: 1px solid var(--trait); border-radius: 10px; background: rgba(8, 20, 48, .55); }
+.page-entropie .domaine h3 { margin: 0 0 .4rem; font-size: 1.12rem; }
+.page-entropie .domaine p { font-size: 1.02rem; line-height: 1.55; }
+
+.page-entropie .tableau-cadre { overflow-x: auto; margin: 1rem 0; }
+.page-entropie .tableau { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.5; }
+.page-entropie .tableau th, .page-entropie .tableau td { padding: .6rem .8rem; border-bottom: 1px solid var(--trait); text-align: left; vertical-align: top; }
+.page-entropie .tableau thead th { font-weight: 500; color: var(--cyan); }
+.page-entropie .tableau tbody th { font-weight: 500; }
+
+.page-entropie .partie ul { margin: 0 0 .9rem; padding-left: 1.2rem; max-width: 52rem; font-family: var(--serif); font-size: clamp(1.02rem, 1.15vw, 1.14rem); line-height: 1.6; color: #d5e0f5; }
+.page-entropie .partie li { margin-bottom: .55rem; }
+.page-entropie .partie li strong { color: var(--texte); font-weight: 500; }
+
+@media (max-width: 600px) {
+  .page-entropie .fig { padding: .4rem; }
+  .page-entropie .tableau thead { display: none; }
+  .page-entropie .tableau, .page-entropie .tableau tbody, .page-entropie .tableau tr, .page-entropie .tableau th, .page-entropie .tableau td { display: block; width: auto; }
+  .page-entropie .tableau tr { padding: .6rem 0; border-bottom: 1px solid var(--trait); }
+  .page-entropie .tableau th, .page-entropie .tableau td { padding: .15rem 0; border: 0; }
+  .page-entropie .tableau tbody th { font-size: 1.08rem; color: var(--cyan); }
+}

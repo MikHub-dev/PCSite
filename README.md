@@ -8,6 +8,7 @@ Site de Physique Chimie, construit sur le même modèle que QuantumSite (même e
 
 - **Chimie du vivant** (`chimie-du-vivant.html`) : « Chimie du vivant en animations », une planche SVG animée par point du cours (42 planches, rangées par chapitre), avec le texte du cours cité au-dessus de chacune, un choix de vitesse (x2, normal, ÷2), la pause, le rejeu et une barre de progression cliquable. Livraison du projet « Chimie du vivant ».
 - **Dictionnaire de chimie** (`dictionnaire-chimie.html`) : le dictionnaire de la chimie du vivant, par ordre alphabétique, avec l'alphabet toujours visible en haut de page et des liens entre les définitions. Livraison du projet « Chimie du vivant ».
+- **Entropie** (`entropie.html`) : l'entropie expliquée sans formules (seuls leurs noms sont donnés), de la chaleur à l'information et à l'IA, avec neuf figures SVG animées.
 - **Satellites quantiques** (`satellites-quantiques.html`) : cours interactif « Internet quantique par satellite » (venu de QuantumSite).
 - **La chiralité** (`chiralite.html`) : de l'interaction faible aux molécules du vivant, avec figures SVG (venu de QuantumSite).
 - **Milli et mini robots** (`milli-mini-robots.html`) : les robots d'origami magnétiques (venu de QuantumSite).
@@ -24,6 +25,7 @@ Site de Physique Chimie, construit sur le même modèle que QuantumSite (même e
 - `chimie-du-vivant-animations.html`, `svg-chimie-vivant/` : la page autonome des animations. Chaque planche est lue dans `svg-chimie-vivant/x2/<id>.svg` (animation pilotée par la page) ; `svg-chimie-vivant/<id>.svg` est l'image de secours.
 - `chimie-du-vivant-dictionnaire.html` : la page autonome du dictionnaire.
 - `satellites-quantiques.html`, `css/satellites-quantiques.css` : la page Satellites quantiques (ses règles CSS sont préfixées par `.qsat`, son JavaScript est inclus dans la page).
+- `entropie.html`, `css/entropie.css`, `js/entropie.js` : la page Entropie. Le texte s'écrit dans la page ; les figures, entre les repères `<!-- fig:nom -->`, sont dessinées par `scripts/build_entropie_svg.py` (à modifier puis relancer, sans toucher au SVG à la main). `js/entropie.js` ajoute le bouton Pause.
 - `chiralite.html`, `css/chiralite.css`, `css/solide.css` : la page La chiralité.
 - `milli-mini-robots.html`, `css/robots.css` : la page Milli et mini robots.
 - `fusee-chimique.html`, `propulsion-nucleaire.html`, `propulsion-electrique.html` : pages du menu (en-tête du site et cadre plein écran). Chacune affiche la page autonome `…-cours.html` correspondante (page HTML unique, KaTeX et polices chargés depuis un CDN) ; un lien « Ouvrir seule » y mène.
